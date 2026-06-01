@@ -1,0 +1,232 @@
+@{
+    ViewData["Title"] = "Point";
+}
+@section Styles{
+<link rel="stylesheet" href="/css/point.css">
+}
+<h4 class="feature">
+    Customer Recorde
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="product-box">
+<div class="left-box">
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>CustomerName</th>
+    <th>Phone</th>
+    <th>CreateAt</th>
+    <th>Email</th>
+    <th>Address</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="pointTable">   
+</tbody>
+</table>
+</div>
+<div class="right-box">
+<div class="form-title">
+    <span class="icon-sq"></span>
+    Add Customer
+</div>
+<div class="form-container">
+<form id="pointForm" method="POST" enctype="multipart/form-data"> 
+<div class="form-flex">
+<div class="left-col">
+
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="CustomerName" type="text" step="0.01" name="Name" required id="totalPoint">
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Phone" type="text" step="0.01"  id="Phone"  name="Phone" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Email" type="text" step="0.01"  id="Email"  name="Email" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Address" type="text" step="0.01"  id="Address"  name="Address" required>
+</div>
+<div class="form-group input-icon-wrap">
+<select id="status" name="Status">
+    <option value="1">Active</option>
+    <option value="0">Inactive</option>
+</select>
+</div>
+</div>
+</div>
+<div class="form-group">
+<button class="save-product" type="submit">
+    Save Customer
+    <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="cancel-product">
+    Cancel
+    <i class="fa-solid fa-ban"></i>
+</button>
+</div>
+</form>
+    </div>
+</div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+$(document).ready(function () {
+    loadCustomers(); 
+});
+
+
+//=================================================//
+//              load customer
+//=================================================//
+function loadCustomers() {
+$.ajax({
+url: '/Customer/GetAll',
+type: 'GET',
+success: function (res) {
+if (res.success) {
+let tbody = $("#pointTable");
+tbody.empty();
+if(res.data.length === 0) {
+tbody.append('<tr><td colspan="8" style="text-align:center;">មិនទាន់មានទិន្នន័យ...</td></tr>');
+return;
+}
+$.each(res.data, function (i, p) {
+let statusBadge = p.status == 1
+    ? `<span style="background: #d4edda; color: #155724; padding: 4px 8px; border-radius: 4px;">Active</span>`
+    : `<span style="background: #f8d7da; color: #721c24; padding: 4px 8px; border-radius: 4px;">Inactive</span>`;
+
+let row = `
+<tr>
+<td>${p.id}</td>
+<td>${p.name}</td>
+<td>${p.phone}</td>
+<td>${p.createdAt ? new Date(p.createdAt).toLocaleDateString() : ''}</td>
+<td>${p.email}</td>
+<td>${p.address}</td>
+<td>${statusBadge}</td>
+<td style="display: flex; gap: 5px;">
+<button class="edit btn-info" onclick="editCustomer(${p.id})" style="padding: 5px 10px; cursor: pointer;">
+<i class="fa-solid fa-pencil"></i>
+</button>
+<button class="delete btn-danger" onclick="deleteCustomer(${p.id})" style="padding: 5px 10px; cursor: pointer;">
+<i class="fa-solid fa-trash"></i>
+</button>
+</td>
+</tr>`;
+tbody.append(row);
+});
+}
+},
+error: function() {
+console.error("get data is fals!");
+}
+});
+}
+
+
+//=================================================//
+//              save cutomer
+//=================================================//
+$("#pointForm").submit(function (e) {
+e.preventDefault();
+let id = $(this).attr("data-id");
+let url = id ? "/Customer/Update" : "/Customer/Create"; 
+let formData = {
+Id: id ? parseInt(id) : 0,
+Name: $("#totalPoint").val(),
+Phone: $("#Phone").val(),
+Email: $("#Email").val(),
+Address: $("#Address").val(),
+Status: parseInt($("#status").val())
+};
+$.ajax({
+url: url,
+type: "POST",
+data: formData,
+success: function (res) {
+if (res.success) {
+Swal.fire({ icon: 'success', title: 'save success!', timer: 1500, showConfirmButton: false });
+loadCustomers();
+resetForm();
+} else {
+Swal.fire({ icon: 'error', title: res.message });
+}
+}
+});
+});
+
+
+//=================================================//
+//              edit customer
+//=================================================//
+function editCustomer(id) {
+$.ajax({
+url: '/Customer/GetById/' + id,
+type: 'GET',
+success: function (res) {
+if (res.success) {
+let d = res.data;
+$("#totalPoint").val(d.name);
+$("#Phone").val(d.phone);
+$("#Email").val(d.email);
+$("#Address").val(d.address);
+$("#status").val(d.status);
+$("#pointForm").attr("data-id", d.id);
+$(".form-title").html('<span class="icon-sq"></span> Edit Customer (ID: ' + d.id + ')');
+}
+}
+});
+}
+
+
+//=================================================//
+//             delete customer
+//=================================================//
+function deleteCustomer(id) {
+Swal.fire({
+title: "Are you sur?",
+icon: "warning",
+showCancelButton: true,
+confirmButtonColor: '#d33',
+cancelButtonColor: '#3085d6',
+confirmButtonText: "ys sure!"
+}).then((result) => {
+if (result.isConfirmed) {
+$.ajax({
+url: '/Customer/Delete/' + id,
+type: 'POST',
+success: function (res) {
+if (res.success) {
+    loadCustomers();
+    Swal.fire("success!", "data is deleted", "success");
+}
+}
+});
+}
+});
+}
+
+//=================================================//
+//              reset form
+//=================================================//
+function resetForm() {
+$("#pointForm")[0].reset();
+$("#pointForm").removeAttr("data-id");
+$(".form-title").html('<span class="icon-sq"></span> Add Customer');
+}
+$(".cancel-product").click(function (e) {
+e.preventDefault();
+$("#pointForm")[0].reset(); 
+$("#pointForm").removeAttr("data-id"); 
+$(".form-title").html('<span class="icon-sq"></span> Add Customer'); 
+});
+</script>
+

@@ -1,0 +1,172 @@
+@{
+    ViewData["Title"] = "Spent";
+}
+@section Styles{
+<link rel="stylesheet" href="/css/print.css?p=10">
+}
+<h4 class="feature">
+    Print
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+
+ <div class="card-print">
+<div class="grid">
+<div class="field">
+  <label for="printer-name">Printer Name</label>
+  <input type="text" id="printer-name" placeholder="e.g. Epson TM-T88V" />
+</div>
+<div class="field">
+<label for="printer-type">Printer Type</label>
+<div class="select-wrap">
+<select id="printer-type">
+  <option>Thermal</option>
+  <option>Inkjet</option>
+  <option>Laser</option>
+  <option>Dot Matrix</option>
+</select>
+</div>
+</div>
+<div class="field">
+  <label for="paper-size">Paper Size</label>
+  <div class="select-wrap">
+<select id="paper-size">
+  <option>80mm (Thermal)</option>
+  <option>58mm (Thermal)</option>
+  <option>A4</option>
+  <option>Letter</option>
+</select>
+  </div>
+</div>
+<div class="field">
+<label for="connection">Connection</label>
+<div class="select-wrap">
+  <select id="connection">
+    <option>USB</option>
+    <option>Bluetooth</option>
+    <option>Wi-Fi</option>
+    <option>Network (LAN)</option>
+  </select>
+</div>
+</div>
+ 
+<div class="field">
+  <label for="store-name">Store Name (Receipt)</label>
+  <input type="text" id="store-name" value="My POS Store" />
+</div>
+<div class="field">
+  <label for="footer">Footer Message</label>
+  <input type="text" id="footer" value="Thank you for your visit!" />
+</div>
+<div class="field full">
+  <label for="header">Receipt Header</label>
+  <textarea id="header">Welcome to My Store
+Address: Phnom Penh, Cambodia
+Tel: 012-xxx-xxx</textarea>
+</div>
+</div>
+
+<div class="actions">
+<button class="btn btn-primary">
+  Save Settings
+  <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="btn btn-secondary">
+  Test Print
+  <i class="fa-solid fa-floppy-disk"></i>
+</button>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+window.onload = function () {
+fetch("/api/printer/get") 
+.then(res => res.json())
+.then(settings => {
+  if (!settings) return;
+  document.getElementById("printer-name").value = settings.printer_name || "";
+  document.getElementById("printer-type").value = settings.printer_type || "Thermal";
+  document.getElementById("paper-size").value = settings.paper_size || "80mm (Thermal)";
+  document.getElementById("connection").value = settings.connection || "USB";
+  document.getElementById("store-name").value = settings.store_name || "";
+  document.getElementById("footer").value = settings.footer || "";
+  document.getElementById("header").value = settings.header || "";
+})
+.catch(err => console.log("get data false:", err));
+};
+document.querySelector(".btn-primary").addEventListener("click", function () {
+const settings = {
+  printer_name: document.getElementById("printer-name").value,
+  printer_type: document.getElementById("printer-type").value,
+  paper_size: document.getElementById("paper-size").value,
+  connection: document.getElementById("connection").value,
+  store_name: document.getElementById("store-name").value,
+  footer: document.getElementById("footer").value,
+  header: document.getElementById("header").value
+};
+
+Swal.fire({
+  title: "Saving...",
+  allowOutsideClick: false,
+  didOpen: () => Swal.showLoading()
+});
+
+fetch("/api/printer/save", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(settings)
+})
+.then(res => res.json())
+.then(data => {
+Swal.fire({
+  icon: "success",
+  title: "Save Success!",
+  text: data.message || "Save Success!",
+  confirmButtonColor: "#F5A623",
+  timer: 2000,
+  timerProgressBar: true
+  });
+})
+.catch(err => {
+Swal.fire({
+  icon: "error",
+  title: "False!",
+  text: "Failse to save: " + err,
+  confirmButtonColor: "#F5A623"
+});
+});
+});
+
+document.querySelector(".btn-secondary").addEventListener("click", function () {
+const settings = {
+  store_name: document.getElementById("store-name").value,
+  header: document.getElementById("header").value,
+  footer: document.getElementById("footer").value
+};
+
+Swal.fire({
+icon: "info",
+title: "Wait Print...",
+text: "Please wait!",
+confirmButtonColor: "#F5A623",
+timer: 1500,
+timerProgressBar: true,
+didClose: () => {
+const win = window.open("", "", "width=300,height=600");
+win.document.write(`
+<div style="width:80mm; font-family:monospace; padding:10px;">
+    <h3 style="text-align:center;">${settings.store_name}</h3>
+    <pre style="text-align:center;">${settings.header}</pre>
+    <hr/>
+    <p style="text-align:center;">🧾 TEST PRINT SUCCESS</p>
+    <p style="text-align:center;">${new Date().toLocaleString()}</p>
+    <hr/>
+    <pre style="text-align:center;">${settings.footer}</pre>
+</div>
+`);
+win.document.close();
+win.print();
+}
+});
+});
+</script>

@@ -1,0 +1,208 @@
+@{
+    ViewData["Title"] = "Supplier Record";
+}
+@section Styles{
+    <link rel="stylesheet" href="/css/point.css">
+}
+
+<h4 class="feature">
+    Supplier Record
+    <i class="fa-solid fa-truck-field"></i>
+</h4>
+
+<div class="product-box">
+<div class="left-box">
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Supplier Name</th>
+<th>Phone</th>
+<th>Email</th>
+<th>Address</th>
+<th>Created At</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="supplierTable">   
+</tbody>
+</table>
+</div>
+
+<div class="right-box">
+<div class="form-title">
+<span class="icon-sq"></span>
+Add Supplier
+</div>
+<div class="form-container">
+<form id="supplierForm" method="POST"> 
+<div class="form-flex">
+<div class="left-col">
+<div class="form-group input-icon-wrap">
+    <i class="fa-solid fa-building"></i>
+    <input placeholder="Supplier Name" type="text" name="name" required id="supName">
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-solid fa-phone"></i>
+    <input placeholder="Phone" type="text" id="supPhone" name="phone">
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-solid fa-envelope"></i>
+    <input placeholder="Email" type="email" id="supEmail" name="email">
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-solid fa-location-dot"></i>
+    <input placeholder="Address" type="text" id="supAddress" name="address">
+</div>
+</div>
+</div>
+<div class="form-group">
+<button class="save-product" type="submit">
+Save Supplier
+<i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button type="button" class="cancel-product">
+Cancel
+<i class="fa-solid fa-ban"></i>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+$(document).ready(function () {
+    loadSuppliers(); 
+});
+
+
+function loadSuppliers() {
+$.ajax({
+url: '/Suplier/GetAll', 
+type: 'GET',
+success: function (res) {
+let tbody = $("#supplierTable");
+tbody.empty();
+
+if (!res || res.length === 0) {
+    tbody.append('<tr><td colspan="7" style="text-align:center;">No suplier...</td></tr>');
+    return;
+}
+$.each(res, function (i, s) {
+let row = `
+<tr>
+<td>${s.id || s.Id}</td>
+<td><b>${s.name}</b></td>
+<td>${s.phone ?? '-'}</td>
+<td>${s.email ?? '-'}</td>
+<td>${s.address ?? '-'}</td>
+<td>${s.created_at ? new Date(s.created_at).toLocaleDateString() : '-'}</td>
+<td style="display: flex; gap: 5px;">
+    <button class="edit" onclick="editSupplier(${s.id || s.Id})" style="padding: 6px 10px; cursor: pointer; border:none;  transition: 0.3s;">
+        <i class="fa-solid fa-pencil"></i>
+    </button>
+    <button class="delete" onclick="deleteSupplier(${s.id || s.Id})" style="padding: 6px 10px; cursor: pointer; border:none;  transition: 0.3s;">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</td>
+</tr>`;
+tbody.append(row);
+});
+},
+error: function(err) {
+console.error("Error loading data:", err);
+}
+});
+}
+
+
+$("#supplierForm").submit(function (e) {
+e.preventDefault();
+let id = $(this).attr("data-id");
+let url = id ? "/Suplier/Update" : "/Suplier/Create"; 
+
+let formData = {
+Id: id ? parseInt(id) : 0,
+name: $("#supName").val(),
+phone: $("#supPhone").val(),
+email: $("#supEmail").val(),
+address: $("#supAddress").val()
+};
+
+$.ajax({
+url: url,
+type: "POST",
+data: formData,
+success: function (res) {
+if (res.success) {
+    Swal.fire({ icon: 'success', title: 'success', text: res.message, timer: 1500, showConfirmButton: false });
+    loadSuppliers();
+    resetForm();
+} else {
+    Swal.fire({ icon: 'error', title: 'false', text: res.message });
+}
+}
+});
+});
+
+
+
+function editSupplier(id) {
+$.ajax({
+url: '/Suplier/GetById/' + id,
+type: 'GET',
+success: function (res) {
+    $("#supName").val(res.name || res.Name);
+    $("#supPhone").val(res.phone || res.Phone);
+    $("#supEmail").val(res.email || res.Email);
+    $("#supAddress").val(res.address || res.Address);
+    $("#supplierForm").attr("data-id", res.id || res.Id);
+    $(".form-title").html('<span class="icon-sq"></span> Edit Supplier (ID: ' + (res.id || res.Id) + ')');
+    $("#supName").focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+});
+}
+
+
+function deleteSupplier(id) {
+Swal.fire({
+title: "Are you sur?",
+text: "Data is will deleted!",
+icon: "warning",
+showCancelButton: true,
+confirmButtonColor: "#ff4757",
+cancelButtonColor: "#4A5565",
+confirmButtonText: "Yes delete!",
+cancelButtonText: "Cancel"
+}).then((result) => {
+if (result.isConfirmed) {
+$.ajax({
+url: '/Suplier/Delete',
+type: 'POST',
+data: { id: id }, 
+success: function (res) {
+    if (res.success) {
+        loadSuppliers();
+        Swal.fire("រួចរាល់!", res.message, "success");
+    } else {
+        Swal.fire("Error!", res.message, "error");
+    }
+}
+});
+}
+});
+}
+
+
+function resetForm() {
+    $("#supplierForm")[0].reset();
+    $("#supplierForm").removeAttr("data-id");
+    $(".form-title").html('<span class="icon-sq"></span> Add Supplier');
+}
+$(".cancel-product").click(function () {
+    resetForm();
+});
+</script>

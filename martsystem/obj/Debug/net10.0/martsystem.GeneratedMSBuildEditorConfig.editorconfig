@@ -1,0 +1,103 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = martsystem
+build_property.RootNamespace = martsystem
+build_property.ProjectDir = /Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = /Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Customer/Customer.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ3VzdG9tZXIvQ3VzdG9tZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Qcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/ImagePage/ImagePage.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW1hZ2VQYWdlL0ltYWdlUGFnZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Login/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTG9naW4vTG9naW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Point/Point.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUG9pbnQvUG9pbnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Print/Print.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJpbnQvUHJpbnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/product/Product.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvcHJvZHVjdC9Qcm9kdWN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/ProductCategory/ProductCategory.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJvZHVjdENhdGVnb3J5L1Byb2R1Y3RDYXRlZ29yeS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/ProductTemplate/ProductTemplate.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJvZHVjdFRlbXBsYXRlL1Byb2R1Y3RUZW1wbGF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Promotion/Promotion.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJvbW90aW9uL1Byb21vdGlvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Setting/Setting.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2V0dGluZy9TZXR0aW5nLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL0Vycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Spent/Spent.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU3BlbnQvU3BlbnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/StockPage/StockPage.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU3RvY2tQYWdlL1N0b2NrUGFnZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Suplier/Suplier.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU3VwbGllci9TdXBsaWVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/kilin/Desktop/Toch Kilin file/martsytem/martsystem/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-bbgzxzeg5o

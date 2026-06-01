@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <clipPath id="roundclip">
+      <rect x="50" y="50" width="400" height="400" rx="90" ry="90"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background rounded square -->
+  <rect x="50" y="50" width="400" height="400" rx="90" ry="90" fill="#2a2a2a"/>
+
+  <!-- Sun / dot -->
+  <circle cx="185" cy="188" r="42" fill="#f0f0f0" opacity="0.92"/>
+
+  <!-- Mountain / landscape shape -->
+  <path d="M50 360 L190 215 L285 320 L345 248 L450 360 L450 450 L50 450 Z"
+        fill="#3d3d3d" clip-path="url(#roundclip)"/>
+</svg>

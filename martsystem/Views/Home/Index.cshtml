@@ -1,0 +1,639 @@
+﻿@section Styles{
+    <link rel="stylesheet" href="~/css/pos.css?p=42"/>
+}
+@{
+    ViewData["Title"] = "Home Page";
+}
+<div class="container-home">
+<div class="menu-bar"> 
+<div class="main-menu">
+<div class="main-menu-category" id="category-list-container">
+<p>Loading...</p>
+</div>
+</div>
+<div class="all-menu">
+<div class="main-menu-all">
+<div class="main-menu-category-all" id="product-list-container">
+
+</div>
+</div>
+</div>
+</div>
+
+<div class="order-bar">
+<div>
+<div class="order-right">
+<div class="header">
+    <h3>Menu Order</h3>
+</div>
+<div class="line-price"></div>
+<div class="header header-line">
+    <h3>Price: <span id="grand-total-price">0.00$</span></h3>
+</div>
+</div>
+<div class="order-buy">
+<div>
+    <button class="button-new" onclick="newOrder()">New Order</button>
+</div>
+<div>
+    <button class="button-old" onclick="oldOrder()">Old Order</button>
+</div>
+</div>
+</div>
+<div class="main-card">
+<div class="card-order" id="order-items-list"></div>
+</div>
+<div class="order-buy">
+<div>
+<button class="button-new border-now">Order Now</button>
+</div>
+</div>
+</div>
+</div>
+
+<div id="paymentModal" class="payment-modal" style="display:none;">
+<div class="payment-box">
+<h3>Payment</h3>
+<div class="row">
+    <span>Total Amount</span>
+    <h2 id="pay-total">$0.00</h2>
+</div>
+<div class="row">
+    <span>Discount</span>
+    <span id="pay-discount">$0.00</span>  
+</div>
+<div class="row">
+    <span>Cash Received</span>
+    <input type="number" id="cash-input" value="0" />
+</div>
+<div class="quick-cash">
+    <button onclick="setCash(9)">$9</button>
+    <button onclick="setCash(10)">$10</button>
+    <button onclick="setCash(20)">$20</button>
+</div>
+<div class="row">
+    <span>Change</span>
+    <h2 id="change-amount">$0.00</h2>
+</div>
+<button onclick="confirmPayment()" class="confirm-btn">
+    Confirm Payment
+</button>
+</div>
+</div>
+
+<div id="receiptModal" class="receipt-modal" style="display:none;">
+<div class="receipt-box" id="receipt-content">
+<div class="receipt-header">
+    <h2 class="store-name">@ViewBag.StoreName</h2>
+</div>
+<p>Phnom Penh, Cambodia</p>
+<p id="receipt-datetime"></p>
+
+<hr>
+<div id="receipt-items"></div>
+<hr>
+<div class="row">
+    <span>Subtotal</span>
+    <span id="r-subtotal">$0.00</span>
+</div>
+<div class="row">
+    <span>Discount</span>
+    <span id="r-discount">$0.00</span>  
+</div>
+<div class="row">
+    <span>Tax (0%)</span>
+    <span id="r-tax">$0.00</span>
+</div>
+<div class="row total">
+    <span>TOTAL</span>
+    <span id="r-total">$0.00</span>  
+</div>
+<div class="row">
+    <span>Cash</span>
+    <span id="r-cash">$0.00</span>
+</div>
+<div class="row">
+    <span>Change</span>
+    <span id="r-change">$0.00</span>
+</div>
+
+<div style="text-align:center">
+    <img src="~/image/thea.jpg" width="160">
+    <p>Scan ABA (manual amount)</p>
+</div>
+<hr>
+
+<p style="text-align:center;">★ Thank you for your visit! ★</p>
+<p style="text-align:center;">Please come again</p>
+
+<div class="receipt-actions">
+    <button onclick="window.printReceipt()">Print</button>
+    <button onclick="newSale()">New Sale</button>
+</div>
+</div>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-box">
+        <img src="/image/loading-1.gif" class="loading-gif" alt="Loading">
+        <p class="loading">Loading...</p>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function () {
+    loadCategories();
+    loadProductsToSale();
+});
+
+//=================================================//
+//              load product to salse
+//=================================================//
+let orderList = [];
+function loadProductsToSale() {
+$.ajax({
+url: '/Product/GetAll',
+type: 'GET',
+success: function (data) {
+let container = $("#product-list-container");
+container.empty();
+if (!data || data.length === 0) {
+container.append('<p style="text-align:center; width:100%; padding:20px; color:gray;">No Products</p>');
+return;
+}
+$.each(data, function (i, p) {
+let imgPath = (p.product_image) ? `/image/${p.product_image}` : '/image/p1.png';
+let p_original = parseFloat(p.price) || 0;
+let p_unit = parseFloat(p.unit) || 0;
+let p_sell = p_original - p_unit;
+let p_name = p.product_name || "Unknown Product";
+let productHtml = `
+<a href="javascript:void(0);" onclick="addToOrder(${p.id}, '${p_name.replace(/'/g, "\\'")}', ${p_original}, '${imgPath}', ${p_unit})">
+    <img src="${imgPath}" alt="${p_name}" onerror="this.src='/image/p1.png';">
+    <p class="price" style="text-decoration:line-through; color:gray; font-size:0.8em;">${p_original.toFixed(2)}<span>$</span></p>
+    <p class="unit discount-price" style="color:red; font-weight:bold;">${p_sell.toFixed(2)}<span>$</span></p>
+    <p>${p_name}</p>
+</a>`;
+
+container.append(productHtml);
+});
+},
+error: function() {
+$("#product-list-container").html('<p style="color:red; text-align:center; width:100%;">Server Error!</p>');
+}
+});
+}
+
+//=================================================//
+//             add order
+//=================================================//
+function addToOrder(id, name, originalPrice, image, discountValue) {
+let p_original = parseFloat(originalPrice) || 0;
+let p_discount = parseFloat(discountValue) || 0;
+let p_sell = p_original - p_discount;
+
+let existingItem = orderList.find(item => item.id === id);
+if (existingItem) {
+existingItem.qty += 1;
+} else {
+orderList.push({
+id: id,
+name: name,
+price: p_sell,
+originalPrice: p_original,
+image: image,
+qty: 1
+});
+}
+renderOrderList();
+updateHeaderSummary();
+}
+
+//=================================================//
+//             update quanty
+//=================================================//
+function updateQty(index, change) {
+orderList[index].qty += change;
+if (orderList[index].qty <= 0) {
+orderList.splice(index, 1);
+}
+renderOrderList();
+updateHeaderSummary();
+}
+
+//=================================================//
+//              load category
+//=================================================//
+function loadCategories() {
+showLoading();
+$.ajax({
+url: '/ProductCategory/GetTemplates',
+type: 'GET',
+success: function (data) {
+let container = $("#category-list-container");
+container.empty();
+container.append(`
+<a href="javascript:void(0);" onclick="loadProductsToSale()">
+    <img src="/image/more.png" alt="All">
+    <p>All</p>
+</a>
+`);
+$.each(data, function (i, cat) {
+let imgPath = (cat.image) ? cat.image : '/image/default.png';
+let catHtml = `
+    <a href="javascript:void(0);" onclick="filterProductByCategory(${cat.id})">
+        <img src="${imgPath}" alt="${cat.templateName}">
+        <p>${cat.templateName}</p>
+    </a>`;
+container.append(catHtml);
+});
+},
+complete: function () {
+    hideLoading();
+}
+});
+}
+
+//=================================================//
+//              filter category
+//=================================================//
+function filterProductByCategory(categoryId) {
+showLoading();
+$.ajax({
+url: '/Product/GetByCategory/' + categoryId,
+type: 'GET',
+success: function (data) {
+let container = $("#product-list-container");
+container.empty();
+if (data.length === 0) {
+container.append('<p style="text-align:center; width:100%;">No product</p>');
+return;
+}
+$.each(data, function (i, p) {
+let imgPath = (p.product_image) ? `/image/${p.product_image}` : '/image/default.png';
+let p_original = parseFloat(p.price) || 0;
+let p_unit = parseFloat(p.unit) || 0;
+let p_sell = p_original - p_unit;
+
+let productHtml = `
+<a href="javascript:void(0);" onclick="addToOrder(${p.id}, '${p.product_name}', ${p_original}, '${imgPath}', ${p_unit})">
+    <img src="${imgPath}" alt="${p.product_name}">
+    <p class="price" style="text-decoration:line-through; color:gray; font-size:0.8em;">${p_original.toFixed(2)}<span>$</span></p>
+    <p class="discount-price" style="color:red; font-weight:bold;">${p_sell.toFixed(2)}<span>$</span></p>
+    <p>${p.product_name}</p>
+</a>`;
+container.append(productHtml);
+});
+},
+complete: function () {
+hideLoading();
+}
+});
+}
+
+
+//=================================================//
+//             udpate
+//=================================================//
+function updateHeaderSummary() {
+let totalPrice = 0;
+let totalCount = 0;
+orderList.forEach(item => {
+totalPrice += (parseFloat(item.price) * item.qty);
+totalCount += item.qty;
+});
+$("#grand-total-price").text(totalPrice.toFixed(2) + "$");
+$("#grand-total-count").text(totalCount);
+}
+
+
+//=================================================//
+//             update
+//=================================================//
+function calculateTotal() {
+let total = 0;
+orderList.forEach(item => {
+total += (parseFloat(item.price) * item.qty);
+});
+return total;
+}
+
+$(".border-now").on("click", function () {
+let subtotalToPay = calculateTotal();
+let totalDiscount = 0;
+orderList.forEach(item => {
+totalDiscount += (item.originalPrice - item.price) * item.qty;
+});
+let tax = 0;
+let finalTotal = subtotalToPay; 
+
+$("#pay-total").text("$" + finalTotal.toFixed(2));
+$("#pay-discount").text("$" + totalDiscount.toFixed(2)); 
+$("#cash-input").val(0);
+$("#change-amount").text("$0.00");
+$("#paymentModal").show();
+});
+
+function setCash(amount) {
+$("#cash-input").val(amount);
+calculateChange();
+}
+
+$("#cash-input").on("input", function () {
+calculateChange();
+});
+
+//=================================================//
+//              calvulate chang
+//=================================================//
+function calculateChange() {
+let subtotalToPay = calculateTotal(); 
+let tax = 0;
+let grandTotal = subtotalToPay;
+let cash = parseFloat($("#cash-input").val()) || 0;
+let change = cash - grandTotal;
+$("#change-amount").text("$" + (change >= 0 ? change.toFixed(2) : "0.00"));
+}
+
+//=================================================//
+//             confirm payment no network
+//=================================================//
+function confirmPayment() {
+let subtotalOriginal = 0;
+let totalDiscount = 0;
+let subtotalToPay = 0;
+
+orderList.forEach(item => {
+subtotalOriginal += item.originalPrice * item.qty;
+totalDiscount += (item.originalPrice - item.price) * item.qty;
+subtotalToPay += item.price * item.qty; 
+});
+
+let tax = 0; 
+let finalTotal = subtotalToPay; 
+let cash = parseFloat($("#cash-input").val()) || 0;
+
+if (cash < finalTotal) {
+alert("សាច់ប្រាក់មិនគ្រប់គ្រាន់ទេ! (ខ្វះ $" + (finalTotal - cash).toFixed(2) + ")");
+return;
+}
+let invoiceData = {
+Subtotal: subtotalToPay, 
+Discount: totalDiscount,
+Tax: 0,
+Total: finalTotal,
+Cash: cash,
+ChangeAmount: cash - finalTotal,
+business_id: 0, 
+InvoiceDetails: orderList.map(item => ({
+ProductId: item.id,
+ProductName: item.name,
+Price: parseFloat(item.price), 
+Qty: parseInt(item.qty),
+Total: parseFloat(item.price) * parseInt(item.qty),
+business_id: 0
+}))
+};
+if (navigator.onLine) {
+$.ajax({
+url: '/Invoice/SaveInvoice',
+method: 'POST',
+contentType: 'application/json',
+data: JSON.stringify(invoiceData),
+success: function (res) {
+if (res.success) {
+    alert(res.message);
+    showReceipt(invoiceData); 
+    orderList = []; 
+    updateOrderTable(); 
+} else {
+    alert("Error: " + res.message);
+}
+},
+error: function(xhr) {
+    alert("Server warning! វានឹងរក្សាទុកក្នុងម៉ាស៊ីនបណ្ដោះអាសន្ន។");
+    saveOffline(invoiceData);
+}
+});
+} else {
+saveOffline(invoiceData);
+}
+}
+
+//=================================================//
+//              save offline
+//=================================================//
+function saveOffline(invoiceData) {
+db.pendingInvoices.add(invoiceData).then(() => {
+    alert("⚠️ រក្សាទុកក្នុងម៉ាស៊ីនរួចរាល់ (Offline Mode)!");
+    showReceipt(invoiceData); 
+    orderList = []; 
+    updateOrderTable(); 
+}).catch(err => {
+    console.error("Dexie Error:", err);
+    alert("មិនអាចរក្សាទុក Offline បានទេ!");
+});
+}
+
+//=================================================//
+//             show receipt
+//=================================================//
+async function showReceipt(data) {
+try {
+const [resSetting, resPrinter] = await Promise.all([
+    $.getJSON('/Setting/GetSetting'),
+    $.getJSON('/api/printer/get')
+]);
+const storeName = resPrinter?.store_name || resSetting?.data?.StoreName || "My POS Store";
+const headerText = resPrinter?.header || "Phnom Penh, Cambodia";
+const footerText = resPrinter?.footer || "Thank you for your visit!";
+const currency = resSetting?.data?.Currency === "KHR" ? "៛" : "$";
+$(".store-name").text(storeName);
+$("#receipt-header-info").html(headerText.replace(/\n/g, "<br>")); // ប្តូរការចុះបន្ទាត់ឱ្យត្រូវតាម textarea
+$("#receipt-datetime").text(new Date().toLocaleString());
+$("#r-footer-text").text(footerText);
+let itemsHtml = "";
+data.InvoiceDetails.forEach(item => {
+    itemsHtml += `
+    <div class="row">
+        <span>${item.ProductName} ×${item.Qty}</span>
+        <span>${currency}${item.Total.toFixed(2)}</span>
+    </div>`;
+});
+$("#receipt-items").html(itemsHtml);
+$("#r-subtotal").text(currency + data.Subtotal.toFixed(2));
+$("#r-discount").text(currency + data.Discount.toFixed(2));
+$("#r-total").text(currency + data.Total.toFixed(2));
+$("#r-cash").text(currency + data.Cash.toFixed(2));
+$("#r-change").text(currency + data.ChangeAmount.toFixed(2));
+if (resPrinter?.paper_size && resPrinter.paper_size.includes("58mm")) {
+    $(".receipt-box").css("width", "58mm");
+} else {
+    $(".receipt-box").css("width", "80mm");
+}
+$("#paymentModal").hide();
+$("#receiptModal").show();
+
+} catch (err) {
+console.error("Receipt Data Error:", err);
+Swal.fire("Error", "មិនអាចទាញទិន្នន័យមកបង្ហាញវិក្កយបត្របានទេ!", "error");
+}
+}
+
+//=================================================//
+//              update
+//=================================================//
+function updateOrderTable() {
+renderOrderList();
+updateHeaderSummary();
+$("#cash-input").val(0);
+$("#change-amount").text("$0.00");
+}
+
+
+//=================================================//
+//            new salse
+//=================================================//
+function newSale() {
+orderList = [];
+renderOrderList();
+updateHeaderSummary();
+$("#cash-input").val(0);
+$("#change-amount").text("$0.00");
+$("#receiptModal").hide();
+}
+
+
+//=================================================//
+//             loading
+//=================================================//
+function showLoading() {
+$("#loadingOverlay").addClass("show");
+}
+
+
+//=================================================//
+//              hide loading
+//=================================================//
+function hideLoading() {
+$("#loadingOverlay").removeClass("show");
+}
+
+
+//=================================================//
+//             search product
+//=================================================//
+$(document).ready(function () {
+const searchInput = $("#searchInput");
+if (searchInput.length) {
+searchInput.on("input", function () {
+let keyword = $(this).val().trim();
+clearTimeout(window.searchTimer);
+window.searchTimer = setTimeout(function () {
+if (keyword === "") {
+loadProductsToSale();
+return;
+}
+$.ajax({
+url: '/Product/Search',
+type: 'GET',
+data: { q: keyword },
+success: function (data) {
+let container = $("#product-list-container");
+container.empty();
+if (!data || data.length === 0) {
+container.html("<p style='text-align:center; width:100%;'>រកមិនឃើញទេ</p>");
+return;
+}
+data.forEach(p => {
+let img = p.product_image ? `/image/${p.product_image}` : '/image/default.png';
+let name = (p.product_name || "").replace(/'/g, "\\'");
+let p_original = parseFloat(p.price) || 0;
+let p_unit = parseFloat(p.unit) || 0;
+let p_sell = p_original - p_unit;
+
+container.append(`
+<a href="javascript:void(0);" onclick="addToOrder(${p.id}, '${name}', ${p_original}, '${img}', ${p_unit})">
+    <img src="${img}" onerror="this.src='/image/default.png';">
+    <p class="price" style="text-decoration:line-through; color:gray; font-size:0.8em;">${p_original.toFixed(2)}$</p>
+    <p style="font-weight:bold; color:red;">$${p_sell.toFixed(2)}</p> 
+    <p>${p.product_name}</p>
+</a>`);
+});
+}
+});
+}, 300);
+});
+}
+});
+
+if ('serviceWorker' in navigator) {
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('/service-worker.js')
+    .then(reg => console.log('Service Worker: Registered (Scope: ' + reg.scope + ')'))
+    .catch(err => console.log('Service Worker: Error: ' + err));
+});
+}
+
+
+//=================================================//
+//             new order
+//=================================================//
+function newOrder() {
+orderList = []; 
+renderOrderList(); 
+$("#grand-total-price").text("0.00$");
+updateCartCount(); 
+}
+
+
+//=================================================//
+//              old order
+//=================================================//
+function oldOrder() {
+    const now = new Date();
+    const month = now.getMonth() + 1; 
+    const year = now.getFullYear();  
+    window.location.href = `/Invoice/ExportMonthlyReport?month=${month}&year=${year}`;
+}
+
+
+//=================================================//
+//              dark mode
+//=================================================//
+$(document).ready(function () {
+const darkModeBtn = $('#dark-mode');
+if (darkModeBtn.length > 0) {
+darkModeBtn.on('click', function (e) {
+    e.preventDefault();
+    $('body').toggleClass('dark-theme');
+    $(this).find('i').toggleClass('fa-moon fa-sun');
+});
+}
+});
+
+$(document).ready(function () {
+loadCategories();
+loadProductsToSale();
+$.getJSON('/Setting/GetSetting', function(res) {
+    if(res.success && res.data) {
+        $(".store-name").text(res.data.StoreName || res.data.storeName || "Bong Thom Cafe");
+    }
+});
+});
+
+
+function printReceipt() {
+$(".receipt-actions").css("display", "none");
+$(".receipt-box").css("width", "80mm");
+window.print();
+setTimeout(() => {
+    $(".receipt-actions").css("display", "flex");
+    $(".receipt-box").css("width", "400px");
+}, 1000);
+}
+
+
+</script>

@@ -1,0 +1,386 @@
+
+@{
+    Layout = null;
+}
+
+<link rel="stylesheet" href="/css/register.css?v=2">
+<div class="wrap">
+<div class="card">
+<div class="left">
+  <div>
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </div>
+    <h2>Fox Business</h2>
+    <p>Manage your business with ease.</p>
+    <div class="tab-btns">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Sign in</button>
+      <button class="tab-btn" id="tabReg" onclick="switchTab('register')">Register</button>
+    </div>
+  </div>
+  <div class="left-footer">© 2026 Kilin & Thea Inc.</div>
+</div>
+
+<div class="right" id="rightPanel">
+  <div id="panelLogin" style="display:flex;flex-direction:column;gap:14px;flex:1">
+    <h3>Sign in to your account</h3>
+    <p style="font-size:13px;color:var(--color-text-tertiary);margin-top:-8px">Enter your email and password to continue</p>
+    <div class="err-box" id="loginErr"></div>
+    <input class="fi" type="email" id="lEmail" placeholder="Email address *">
+    <div class="pwd-wrap">
+      <input class="fi" type="password" id="lPwd" placeholder="Password *">
+      <button class="eye" id="lEye" type="button">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <hr class="divider" style="margin-top:auto">
+    <div class="btn-row">
+      <button class="btn-main" id="loginBtn">Sign in →</button>
+    </div>
+    <p class="terms">Not have? <a onclick="switchTab('register')" style="cursor:pointer">Register Now</a></p>
+</div>
+
+<div class="toast" id="toast">
+  <div class="toast-icon"></div>
+  <span id="toast-msg"></span>
+
+  <div class="toast-progress">
+    <div class="toast-bar" id="toast-bar"></div>
+  </div>
+</div>
+
+<div id="step1" style="display:none;flex-direction:column;gap:14px;flex:1">
+  <div class="step-label">STEP 1 OF 2 — Business info</div>
+  <h3>Set up your business</h3>
+  <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+  <input type="file" id="logo-input" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="display:none">
+  <div class="upload-zone" id="upload-zone">
+    <div id="upload-empty" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p class="up-title">Upload business logo</p>
+      <p class="up-sub">PNG, JPG, SVG · max 2MB</p>
+    </div>
+    <div class="upload-preview" id="upload-preview">
+      <img class="preview-img" id="preview-img" src="" alt="Logo">
+      <div style="flex:1">
+        <div class="preview-name" id="preview-name"></div>
+        <div class="preview-size" id="preview-size"></div>
+        <div class="preview-ok">✔ Ready to upload</div>
+      </div>
+      <button class="remove-btn" id="remove-btn" type="button">✕</button>
+    </div>
+</div>
+<div class="upload-error" id="upload-error">⚠ Max 2MB, PNG/JPG/SVG only.</div>
+  <div class="row2">
+    <input class="fi" type="text" id="name-kh" placeholder="Business name (Khmer)">
+    <input class="fi" type="text" id="name-en" placeholder="Business name *">
+  </div>
+  <div class="row2">
+    <select class="fi" id="currency"><option value="">Currency</option><option>KHR</option><option>USD</option></select>
+    <select class="fi" id="biz-type"><option value="">Business type</option><option>Retail</option><option>Food &amp; Beverage</option><option>Service</option><option>Other</option></select>
+  </div>
+  <input class="fi" type="text" id="address" placeholder="Business address (optional)">
+  <hr class="divider" style="margin-top:auto">
+  <div class="btn-row">
+    <button class="btn-main" id="go2">Continue →</button>
+  </div>
+  <p class="terms">By continuing you agree to our <a href="#">Terms of Service</a></p>
+</div>
+<div id="step2" style="display:none;flex-direction:column;gap:14px;flex:1">
+  <div class="step-label">STEP 2 OF 2 — Account setup</div>
+  <h3>Create your account</h3>
+  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  <div class="err-box" id="regErr"></div>
+  <div class="row2">
+    <input class="fi" type="text" id="first-name" placeholder="First name *">
+    <input class="fi" type="text" id="last-name" placeholder="Last name">
+</div>
+<input class="fi" type="email" id="email" placeholder="Email address *">
+<input class="fi" type="tel" id="phone" placeholder="Phone number">
+<div class="row2">
+  <div class="pwd-wrap">
+    <input class="fi" type="password" id="pwd" placeholder="Password *">
+    <button class="eye" id="rEye" type="button">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+  <input class="fi" type="password" id="pwd2" placeholder="Confirm password *">
+</div>
+<select class="fi" id="plan">
+  <option value="">Select plan</option>
+  <option value="basic">Basic — $12.00 / 3 months</option>
+  <option value="pro">Pro — $24.00 / 3 months</option>
+  <option value="enterprise">Enterprise — $60.00 / 3 months</option>
+</select>
+<hr class="divider" style="margin-top:auto">
+<div class="btn-row">
+  <button class="btn-back" id="back1">← Back</button>
+  <button class="btn-main" id="finish">Finish &amp; pay →</button>
+</div>
+<p class="terms">Your data is encrypted and secure.</p>
+</div>
+<div class="success-screen" id="success">
+  <div class="checkmark"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <h3>You're all set!</h3>
+  <p>Your Fox account has been created successfully.</p>
+  <div class="plan-summary" id="plan-summary"></div>
+  <button class="btn-main" style="margin-top:.5rem" onclick="goDashboard()">Go to dashboard ↗</button>
+</div>
+</div>
+</div>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-box">
+    <img src="/image/loading-1.gif" class="loading-gif" alt="Loading">
+    <p class="loading">Loading...</p>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function switchTab(t) {
+  document.getElementById('tabLogin').classList.toggle('active', t==='login');
+  document.getElementById('tabReg').classList.toggle('active', t==='register');
+  document.getElementById('panelLogin').style.display = t==='login' ? 'flex' : 'none';
+  document.getElementById('step1').style.display      = t==='register' ? 'flex' : 'none';
+  document.getElementById('step2').style.display      = 'none';
+  document.getElementById('success').style.display    = 'none';
+}
+
+//=================================================//
+//              show pass
+//=================================================//
+function makeEye(eyeId, inputId) {
+  document.getElementById(eyeId).addEventListener('click', () => {
+    const inp = document.getElementById(inputId);
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    document.getElementById(eyeId).querySelector('svg').innerHTML = show
+      ? '<line x1="1" y1="1" x2="23" y2="23"/><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  });
+}
+makeEye('lEye', 'lPwd');
+makeEye('rEye', 'pwd');
+function showErr(id, msg) { const e=document.getElementById(id); e.style.display='block'; e.textContent=msg; }
+function hideErr(id) { document.getElementById(id).style.display='none'; }
+function validateEmail(e) {
+  return /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(e);
+}
+
+const ALLOWED = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
+const MAX     = 2 * 1024 * 1024;
+const zone      = document.getElementById('upload-zone');
+const inp       = document.getElementById('logo-input');
+const emptyEl   = document.getElementById('upload-empty');
+const prevEl    = document.getElementById('upload-preview');
+const imgEl     = document.getElementById('preview-img');
+const nameEl    = document.getElementById('preview-name');
+const sizeEl    = document.getElementById('preview-size');
+const removeBtn = document.getElementById('remove-btn');
+const errEl     = document.getElementById('upload-error');
+
+function fmt(b) {
+  return b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+}
+
+//=================================================//
+//            show file
+//=================================================//
+function showFile(f) {
+  if (!ALLOWED.includes(f.type) || f.size > MAX) {
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display   = 'none';
+  imgEl.src             = URL.createObjectURL(f);
+  nameEl.textContent    = f.name;
+  sizeEl.textContent    = fmt(f.size);
+  emptyEl.style.display = 'none';
+  prevEl.style.display  = 'flex';
+  zone.classList.add('has-file');
+}
+
+//=================================================//
+//             clear
+//=================================================//
+function clearUp() {
+  imgEl.src             = '';
+  inp.value             = '';
+  emptyEl.style.display = 'flex';
+  prevEl.style.display  = 'none';
+  zone.classList.remove('has-file');
+  errEl.style.display   = 'none';
+}
+
+zone.addEventListener('click', () => {
+  if (!zone.classList.contains('has-file')) inp.click();
+});
+removeBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  clearUp();
+});
+inp.addEventListener('change', () => {
+  if (inp.files[0]) showFile(inp.files[0]);
+});
+zone.addEventListener('dragover', e => {
+  e.preventDefault();
+  zone.style.background = 'var(--color-background-secondary)';
+});
+zone.addEventListener('dragleave', () => {
+  zone.style.background = '';
+});
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.style.background = '';
+  if (!zone.classList.contains('has-file') && e.dataTransfer.files[0])
+    showFile(e.dataTransfer.files[0]);
+});
+document.getElementById('go2').addEventListener('click', () => {
+  const n = document.getElementById('name-en').value.trim();
+  if (!n) { document.getElementById('name-en').focus(); return; }
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step2').style.display = 'flex';
+});
+document.getElementById('back1').addEventListener('click', () => {
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('step1').style.display = 'block';
+});
+document.getElementById('finish').addEventListener('click', async () => {
+  const fn   = document.getElementById('first-name').value.trim();
+  const em   = document.getElementById('email').value.trim();
+  const pwd  = document.getElementById('pwd').value.trim();
+  const pwd2 = document.getElementById('pwd2').value.trim();
+  if (!fn)          { document.getElementById('first-name').focus(); return; }
+  if (!em)          { document.getElementById('email').focus();      return; }
+  if (!pwd)         { document.getElementById('pwd').focus();        return; }
+  if (pwd !== pwd2) { alert('Passwords do not match!');              return; }
+  const formData = new FormData();
+  formData.append('NameKh',    document.getElementById('name-kh').value.trim());
+  formData.append('NameEn',    document.getElementById('name-en').value.trim());
+  formData.append('Currency',  document.getElementById('currency').value);
+  formData.append('BizType',   document.getElementById('biz-type').value);
+  formData.append('Address',   document.getElementById('address').value.trim());
+  formData.append('FirstName', fn);
+  formData.append('LastName',  document.getElementById('last-name').value.trim());
+  formData.append('Email',     em);
+  formData.append('Phone',     document.getElementById('phone').value.trim());
+  formData.append('Password',  pwd);
+  formData.append('Plan',      document.getElementById('plan').value);
+  const logoFile = document.getElementById('logo-input').files[0];
+  if (logoFile) formData.append('logo', logoFile);
+  const btn       = document.getElementById('finish');
+  btn.disabled    = true;
+  btn.textContent = 'Processing...';
+  try {
+    const res  = await fetch('/Register/Submit', { method: 'POST', body: formData });
+    const text = await res.text();
+    console.log('RAW:', text);
+    let data;
+    try { data = JSON.parse(text); }
+    catch { 
+      alert('Non-JSON response:\n' + text.slice(0, 400));
+      btn.disabled = false; btn.textContent = 'Finish & pay →';
+      return;
+    }
+    if (data.success) {
+      const plan     = document.getElementById('plan');
+      const planText = plan.value ? plan.options[plan.selectedIndex].text : 'Basic — $12.00 / 3 months';
+      const bizName  = document.getElementById('name-en').value || 'Your Business';
+      const currency = document.getElementById('currency').value || 'USD';
+      document.getElementById('plan-summary').innerHTML =
+        `<div class="plan-row"><span>Business</span><span>${bizName}</span></div>` +
+        `<div class="plan-row"><span>Account</span><span>${fn} · ${em}</span></div>` +
+        `<div class="plan-row"><span>Currency</span><span>${currency}</span></div>` +
+        `<div class="plan-row"><span>Plan</span><span>${planText}</span></div>`;
+      document.getElementById('step2').style.display  = 'none';
+      document.getElementById('success').style.display = 'flex';
+
+    } else {
+      alert('Error:\n\n' + data.message + '\n\n' + (data.inner || '') + '\n\n' + (data.where || ''));
+      btn.disabled = false; btn.textContent = 'Finish & pay →';
+    }
+
+  } catch (err) {
+    alert('Network error: ' + err.message);
+    btn.disabled = false; btn.textContent = 'Finish & pay →';
+  }
+});
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('lEmail').value.trim();
+  const password = document.getElementById('lPwd').value.trim();
+
+  if (!email || !password) {
+    showErr('loginErr', 'Please input email password');
+    return;
+  }
+  try {
+    const res = await fetch('/Submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({ email, password })
+    });
+    const data = await res.json();
+if (data.success) {
+  showLoading();
+  showToast("Login successful!", "success");
+  setTimeout(() => {
+    window.location.href = data.redirect || "/Home/Index";
+  }, 1200);
+} else {
+      hideLoading();
+      showErr('loginErr', data.message);
+    }
+  } catch (err) {
+    showErr('loginErr', 'Network error');
+  }
+});
+function goDashboard() {
+  window.location.href = "/Home/Index"; 
+}
+
+//=================================================//
+//              show tast
+//=================================================//
+function showToast(message, type = "success") {
+  const toast = document.getElementById("toast");
+  const msg = document.getElementById("toast-msg");
+  const icon = document.querySelector(".toast-icon");
+  const bar = document.getElementById("toast-bar");
+  msg.textContent = message;
+  toast.classList.remove("show", "error");
+  if (type === "error") {
+    toast.classList.add("error");
+    icon.textContent = "✖";
+  } else {
+    icon.textContent = "✓";
+  }
+  bar.style.width = "100%";
+  requestAnimationFrame(() => {
+    toast.classList.add("show");
+    bar.style.transition = "none";
+    bar.style.width = "100%";
+
+    requestAnimationFrame(() => {
+      bar.style.transition = "width 2.5s linear";
+      bar.style.width = "0%";
+    });
+  });
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
+}
+
+function showLoading() {
+  document.getElementById("loadingOverlay").classList.add("show");
+}
+
+function hideLoading() {
+  document.getElementById("loadingOverlay").classList.remove("show");
+}
+</script>

@@ -1,0 +1,294 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+}
+
+.container-login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.box {
+  display: flex;
+  width: 800px;
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  gap: 40px;
+}
+
+.left {
+  flex: 1;
+  text-align: center;
+}
+
+.left .icon {
+  font-size: 50px;
+  margin-bottom: 10px;
+}
+
+.left h2 {
+  margin: 10px 0;
+}
+
+.price {
+  margin-top: 20px;
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 10px;
+  width: 120px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.right {
+  flex: 1;
+  border: 1px solid #ccc;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+.title {
+  text-align: center;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 10px;
+  background: #4a5a6a;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2f3c4a;
+}
+.upload {
+  border: 2px dashed #ccc;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  cursor: pointer;
+  background: #fafafa;
+  margin-bottom: 8px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.upload:hover,
+.upload.drag-over {
+  border-color: #4a5a6a;
+  background: #f0f4f8;
+}
+
+.upload.has-file {
+  cursor: default;
+  border-style: solid;
+  border-color: #4a5a6a;
+}
+
+.up-title {
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin: 6px 0 2px;
+  color: #333;
+}
+
+.up-sub {
+  font-size: 0.75rem;
+  color: #888;
+  margin: 0;
+}
+
+#upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.preview-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+.preview-info {
+  flex: 1;
+}
+
+.preview-name {
+  font-weight: 600;
+  font-size: 0.83rem;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.preview-size {
+  font-size: 0.72rem;
+  color: #888;
+  margin-top: 2px;
+}
+
+.preview-ok {
+  font-size: 0.72rem;
+  color: #3a8f5a;
+  font-weight: 600;
+  margin-top: 3px;
+}
+
+.remove-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #888;
+  padding: 4px 8px;
+  border-radius: 6px;
+  width: auto; 
+  margin-top: 0; 
+}
+
+.remove-btn:hover {
+  color: #c0392b;
+  background: #fdf0ee;
+}
+
+.upload-error {
+  font-size: 0.75rem;
+  color: #c0392b;
+  margin-bottom: 8px;
+  display: none;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #2ecc71;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;  
+  transition: 0.3s;
+  z-index: 9999;
+}
+
+.toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toast-progress {
+  width: 100%;
+  height: 3px;
+  background: rgba(255,255,255,0.3);
+  margin-top: 8px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.toast-bar {
+  height: 100%;
+  width: 100%;
+  background: #fff;
+  transition: width linear;
+}
+
+@media (max-width: 850px) {
+.box {
+  width: 90%; 
+  gap: 20px;
+  padding: 15px;
+}
+}
+
+@media (max-width: 768px) {
+.container-login {
+  height: auto; 
+  padding: 40px 15px;
+}
+
+.box {
+  flex-direction: column; 
+  width: 100%;
+  max-width: 400px; 
+  gap: 25px;
+}
+
+.left, .right {
+  flex: none;
+  width: 100%;
+}
+
+.left .icon {
+  font-size: 40px;
+}
+
+.price {
+  margin-top: 10px;
+  width: 100%; 
+  box-sizing: border-box;
+}
+
+.right {
+  padding: 15px; 
+}
+}
+
+@media (max-width: 480px) {
+.title h2 {
+  font-size: 1.2rem;
+}
+
+input, select, button {
+  padding: 12px; 
+  font-size: 14px;
+}
+
+#upload-preview {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.preview-name {
+  max-width: 100%;
+}
+
+.toast {
+  width: 90%;
+  right: 5%;
+  left: 5%; 
+}
+}

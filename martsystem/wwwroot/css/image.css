@@ -1,0 +1,161 @@
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  padding: 24px;
+  color: #1a1a2e;
+}
+
+.feature {
+  font-size: 20px;
+  font-weight: 800;
+  color: hsl(215, 15%, 22%);
+  padding: 15px;
+}
+
+*, *::before, *::after { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+}
+
+.card-image {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px;
+  width: 60%;
+  margin: auto;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: width 0.3s ease;
+}
+
+.drop-zone {
+  border: 2px dashed #4A5565;
+  border-radius: 14px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #FAFBFF;
+  position: relative;
+  display: block;
+}
+
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: #5B8DEF;
+  background: #F0F5FF;
+}
+
+.drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop-icon {
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid #4A5565;
+  border-radius: 8px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drop-icon svg {
+  width: 22px; height: 22px;
+  stroke: #4A5565; fill: none; stroke-width: 2;
+}
+
+.drop-title { font-size: 16px; font-weight: 600; color: #4A6FA5; margin-bottom: 6px; }
+.drop-sub { font-size: 13px; color: #8FA8C8; }
+
+.gallery-wrap {
+  width: 100%;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gallery {
+  display: flex;
+  flex-wrap: wrap; 
+  gap: 14px;
+  flex: 1;
+}
+
+.thumb {
+  width: calc(20% - 12px); 
+  aspect-ratio: 1;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 2px dashed #4A5565;
+  background: #fff;
+}
+
+.thumb img { width: 70%; height: 70%; object-fit: contain; }
+
+.thumb .remove-btn {
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 50%; border: none;
+  display: none; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+
+.thumb:hover .remove-btn { display: flex; }
+.thumb .remove-btn:hover { background: #FF4D4D; color: #fff; }
+
+.arrow-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%; border: none;
+  background: #F0F5FF; color: #B0BAD0;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+.arrow-btn:hover:not(:disabled) { color: #4A6FA5; background: #e0e9ff; }
+
+
+@media (max-width: 1024px) {
+  .card-image { width: 90%; }
+  .thumb { width: calc(25% - 11px); } 
+}
+
+@media (max-width: 768px) {
+  body { padding: 12px; }
+  .card-image { width: 100%; padding: 20px; }
+  
+  .gallery-wrap {
+    flex-direction: column;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); 
+    width: 100%;
+  }
+
+  .thumb { width: 100%; }
+
+  .arrow-btn {
+    transform: rotate(90deg); 
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr); 
+  }
+  
+  .feature { font-size: 18px; text-align: center; }
+  .drop-zone { padding: 30px 15px; }
+  .drop-title { font-size: 14px; }
+}

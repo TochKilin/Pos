@@ -1,0 +1,135 @@
+@{
+    ViewData["Title"] = "Setting";
+}
+@section Styles{
+<link rel="stylesheet" href="/css/setting.css?p=7">
+}
+<h4 class="feature">
+    Setting
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="card-setting">
+<div class="settings-grid">
+<div class="field">
+  <label for="store-name">Store Name</label>
+  <input id="store-name" type="text" value="My POS Store" placeholder="Enter store name" />
+</div>
+<div class="field">
+<label for="currency">Currency</label>
+<div class="select-wrap">
+<select id="currency">
+  <option selected>USD ($)</option>
+  <option>EUR (€)</option>
+  <option>GBP (£)</option>
+  <option>KHR (៛)</option>
+  <option>JPY (¥)</option>
+</select>
+</div>
+</div>
+<div class="divider"></div>
+<div class="field">
+<label for="tax-rate">Tax Rate (%)</label>
+<input id="tax-rate" type="number" value="10" min="0" max="100" step="0.1" />
+</div>
+<div class="field">
+<label for="language">Language</label>
+<div class="select-wrap">
+<select id="language">
+  <option selected>English</option>
+  <option>Khmer</option>
+  <option>French</option>
+  <option>Chinese (Simplified)</option>
+  <option>Japanese</option>
+</select>
+</div>
+</div>
+ 
+<div class="divider"></div>
+<div class="footer-row">
+<div class="field">
+  <label for="admin-password">Admin Password</label>
+  <input id="admin-password" type="password" placeholder="Change password…" />
+</div>
+
+<div class="field">
+  <label for="confirm-password">Confirm Password</label>
+  <input id="confirm-password" type="password" placeholder="Confirm new password…" />
+</div>
+
+<div class="footer-actions">
+  <button class="btn-save" onclick="saveSettings()">
+    Save Settings
+    <i class="fa-solid fa-floppy-disk"></i>
+  </button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+window.onload = function () {
+fetch("/Setting/GetSetting")
+.then(res => res.json())
+.then(res => {
+    if (!res.success) return;
+
+    const s = res.data;
+    if (!s) return;
+
+    document.getElementById("store-name").value = s.storeName || "";
+    document.getElementById("currency").value = s.currency || "";
+    document.getElementById("tax-rate").value = s.taxRate || 0;
+    document.getElementById("language").value = s.language || "";
+});
+};
+
+//=================================================//
+//              save
+//=================================================//
+function saveSettings() {
+    const storeNameValue = document.getElementById("store-name").value;
+    const data = {
+        StoreName: storeNameValue, // ប្រើអក្សរធំតាម Model C#
+        Currency: document.getElementById("currency").value,
+        TaxRate: parseFloat(document.getElementById("tax-rate").value) || 0,
+        Language: document.getElementById("language").value,
+        AdminPassword: document.getElementById("admin-password").value
+    };
+
+    fetch("/Setting/SaveSetting", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.success) {
+            // រក្សាទុកក្នុង localStorage សម្រាប់ប្រើក្នុង Receipt
+            localStorage.setItem('storeName', storeNameValue);
+            
+            alert("រក្សាទុកជោគជ័យ!");
+            location.reload();
+        } else {
+            alert("Error: " + res.message);
+        }
+    })
+    .catch(err => console.error("Error:", err));
+}
+// បំបែក function ប្ដូរ password ឱ្យដាច់ដោយឡែកដើម្បីងាយស្រួលគ្រប់គ្រង
+function changePassword(oldPass, newPass) {
+    fetch("/Setting/ChangePassword", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            oldPassword: oldPass,
+            newPassword: newPass
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+        alert(res.message);
+        location.reload();
+    });
+}
+
+</script>

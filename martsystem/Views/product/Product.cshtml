@@ -1,0 +1,488 @@
+@{
+    ViewData["Title"] = "Product";
+}
+@section Styles{
+<link rel="stylesheet" href="/css/product.css?p=17">
+}
+
+<h4 class="feature">
+    Product Recorde
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="product-box">
+<div class="left-box">
+<table>
+<thead>
+<tr>
+    <th>Image</th>
+    <th>Name</th>
+    <th>Price ($)</th>
+    <th>Category</th>
+    <th>Stock</th>
+    <th>Dis ($)</th>
+    <th>Exspens</th>
+    <th>Barcode</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id = "productTableBody">
+</tbody>
+</table>
+</div>
+<div class="right-box">
+<div class="form-title">
+    <span class="icon-sq"></span>
+    Add Product
+</div>
+<div class="form-container">
+<form id="productForm" method="POST" enctype="multipart/form-data"> 
+<div class="form-flex">
+<div class="left-col">
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Product name" type="text" name="product_name" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-solid fa-dollar-sign"></i>
+    <input placeholder="Price" type="number" step="0.01" name="price" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Barcose" type="number" step="0.01" name="barcode" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <select name="category_id" class="selecttype">
+        <option value="">Loading Categories...</option>
+    </select>
+</div>
+
+<div class="form-group input-icon-wrap select-wid">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Stock Quantity" type="number" name="stock_quantity" required>
+</div>
+<div class="form-group input-icon-wrap select-wid">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Discount" type="text" name="unit" required>
+</div>
+<div class="form-group input-icon-wrap select-wid">
+    <select name="status" class="selecttype">
+        <option value="" disabled selected>-- Select Status --</option>
+        <option value="1">Instock</option>
+        <option value="0">OutStock</option>
+    </select>
+</div>
+<div class="form-group input-icon-wrap select-wid">
+    <textarea name="description" id="describtion" placeholder="Description"></textarea>
+</div>
+</div>
+<div class="right-col">
+<div class="image-upload">
+<label for="fileInput" class="upload-box">
+<svg id="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="80" height="80">
+<defs>
+<clipPath id="rc">
+    <rect x="50" y="50" width="400" height="400" rx="90" ry="90"/>
+</clipPath>
+</defs>
+<rect x="50" y="50" width="400" height="400" rx="90" ry="90" fill="#3d3d3d"/>
+<circle cx="185" cy="188" r="42" fill="#f0f0f0" opacity="0.9"/>
+<path d="M50 360 L190 215 L285 320 L345 248 L450 360 L450 450 L50 450 Z"
+    fill="#555" clip-path="url(#rc)"/>
+</svg>
+<img id="preview" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:20px; position:absolute; top:0; left:0;"/>
+</label>
+<input type="file" id="fileInput" name="image" accept="image/*" hidden>
+<h4 class="text-image">Image</h4>
+</div>
+</div>
+</div>
+<div class="form-group">
+<button class="save-product">
+    Save Product 
+    <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="cancel-product">
+    Cancel
+    <i class="fa-solid fa-ban"></i>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-box">
+    <img src="/image/loading-1.gif" class="loading-gif" alt="Loading">
+    <p class="loading">Loading...</p>
+  </div>
+</div>
+
+
+
+<div id="ingredientModal" class="modal-custom" style="display:none;">
+    <div class="modal-content-custom">
+        <div class="modal-header">
+            <h5 id="modalProductName" style="color: #000; font-weight: bold; background: #fff; padding: 2px 10px; border-radius: 20px; border: 1px solid #444;">Choose Ingredein</h5>
+            <span class="total-cost-display" style="color: #000; font-weight: bold; background: #fff; padding: 2px 10px; border-radius: 20px; border: 1px solid #444;">
+            Cost: $0.00
+            </span>
+            <span class="close-modal" onclick="closeIngredientModal()">&times;</span>  
+        </div>
+        <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+            <div id="ingredientSelectionList">
+                <p style="color: #fff; text-align: center;">please wait...</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-save" onclick="saveIngredients()">Save Ingredients</button>
+            <button class="btn-cancel" onclick="closeIngredientModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="loading-box">
+    <img src="/image/loading-1.gif" class="loading-gif" alt="Loading">
+    <p class="loading">Loading...</p>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+$(document).ready(function () {
+console.log("Product page loaded");
+loadProducts();
+loadCategoriesForSelect();
+$("#fileInput").change(function () {
+var file = this.files[0];
+if (file) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+        $("#preview").attr("src", e.target.result).show();
+        $("#icon").hide();
+    };
+    reader.readAsDataURL(file);
+}
+});
+
+
+//=================================================//
+//             save
+//=================================================//
+$("#productForm").submit(function (e) {
+e.preventDefault();
+var formData = new FormData(this);
+var editId = $("#productForm").data("edit-id");
+let url = editId ? '/Product/Update' : '/Product/Create';
+if (editId) {
+    formData.append("Id", editId);
+}
+
+$.ajax({
+url: url,
+type: 'POST',
+data: formData,
+contentType: false,
+processData: false,
+success: function (res) {
+if (res.success) {
+    Swal.fire("Success", "Saved successfully", "success");
+    resetForm();
+    loadProducts();
+} else {
+    Swal.fire("Error", res.message || "Failed", "error");
+}
+},
+error: function (xhr) {
+    console.log(xhr.responseText);
+}
+});
+});
+
+$(".cancel-product").click(function (e) {
+    e.preventDefault();
+    resetForm();
+});
+});
+
+//=================================================//
+//             reset
+//=================================================//
+function resetForm() {
+$("#productForm")[0].reset();
+$("#preview").hide().attr("src", "");
+$("#icon").show();
+}
+
+
+//=================================================//
+//              laod
+//=================================================//
+function loadProducts() {
+showLoading();
+$.ajax({
+url: '/Product/GetAll',
+type: 'GET',
+success: function (data) {
+let tbody = $("#productTableBody");
+tbody.empty();
+if (!data || data.length === 0) {
+tbody.append(`<tr><td colspan="10" style="text-align:center; padding:30px; color:#888;">No products found</td></tr>`);
+return;
+}
+$.each(data, function (i, p) {
+let statusBadge = p.status == 1
+? `<span class="badge-active">Instock</span>`
+: `<span class="badge-inactive">OutStock</span>`;
+let imgPath = (p.product_image && p.product_image.trim() !== '')
+? `/image/${p.product_image}`
+: '/image/default.png';
+
+let row = `
+<tr>
+<td>
+<img src="${imgPath}"
+width="50" height="50"
+style="object-fit:cover; border-radius:8px;"
+onerror="this.onerror=null; this.src='/image/default.png';" />
+</td>
+<td>${p.product_name}</td>
+<td>$${parseFloat(p.price).toFixed(2)}</td>
+<td>${p.category_name || 'N/A'}</td>
+<td>${p.stock_quantity}</td>
+<td>${p.unit || '—'}</td>
+<td>
+<i class="fa-solid fa-align-right" 
+    style="cursor:pointer; color:#4A5565; font-size:18px;" 
+    onclick="openIngredientModal(${p.id}, '${p.product_name.replace(/'/g, "\\'")}')">
+</i>
+</td>     
+<td>${p.barcode || '—'}</td>
+<td>${statusBadge}</td>
+<td>
+    <button class="edit" onclick="editProduct(${p.id})">
+        <i class="fa-solid fa-pencil"></i>
+    </button>
+    <button class="delete" onclick="deleteProduct(${p.id})">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</td>
+</tr>`;
+tbody.append(row);
+});
+},
+error: function(xhr) {
+console.error("Load failed:", xhr.status);
+},
+complete: function () {
+    hideLoading();
+}
+});
+}
+
+//=================================================//
+//             load
+//=================================================//
+function loadCategoriesForSelect() {
+$.ajax({
+url: '/Product/GetCategories',  
+type: 'GET',
+success: function (data) {
+    let select = $("select[name='category_id']");
+    select.empty();
+    select.append('<option value="">Select Category</option>');
+    $.each(data, function (i, c) {
+        select.append(`<option value="${c.id}">${c.templateName}</option>`);
+    });
+},
+error: function (xhr) {
+    console.error("Category load failed:", xhr.status);
+}
+});
+}
+
+//=================================================//
+//              delete
+//=================================================//
+function deleteProduct(id) {
+Swal.fire({
+title: 'Are you sur?',
+text: "Data will delete!",
+icon: 'warning',
+showCancelButton: true,
+confirmButtonColor: '#d33',
+cancelButtonColor: '#3085d6',
+confirmButtonText: 'Yes',
+cancelButtonText: 'Cancel'
+}).then((result) => {
+if (result.isConfirmed) {
+$.ajax({
+url: '/Product/Delete',
+type: 'POST',
+data: { id: id },
+success: function (res) {
+if (res.success) {
+    Swal.fire('Success!', 'Delete success', 'success');
+    loadProducts();
+}
+}
+});
+}
+});
+}
+
+//=================================================//
+//              edit product
+//=================================================//
+function editProduct(id) {
+$.ajax({
+url: '/Product/GetById',
+type: 'GET',
+data: { id: id },
+success: function (p) {
+$("input[name='product_name']").val(p.product_name);
+$("input[name='price']").val(p.price);
+$("input[name='barcode']").val(p.barcode);
+$("select[name='category_id']").val(String(p.category_id));
+$("input[name='stock_quantity']").val(p.stock_quantity);
+$("input[name='unit']").val(p.unit);
+$("select[name='status']").val(String(p.status));
+$("textarea[name='description']").val(p.description);
+$("#productForm").data("edit-id", p.id);
+$(".form-title").text("Edit Product");
+$(".save-product").html("Update Product <i class='fa-solid fa-floppy-disk'></i>");
+if (p.product_image) {
+    $("#preview")
+        .attr("src", "/image/" + p.product_image)
+        .show();
+    $("#icon").hide();
+}
+},
+error: function (xhr) {
+console.log("Edit load error:", xhr.responseText);
+}
+});
+}
+
+function showLoading() {
+  document.getElementById("loadingOverlay").classList.add("show");
+}
+
+function hideLoading() {
+  document.getElementById("loadingOverlay").classList.remove("show");
+}
+
+
+
+//=================================================//
+//              open modal intergra
+//=================================================//
+var currentSelectedProductId = null;
+function openIngredientModal(id, name) {
+currentSelectedProductId = id;
+$("#modalProductName").text("Ingredient: " + name);
+$("#ingredientSelectionList").empty();
+$("#ingredientModal").fadeIn(200).css("display", "flex");
+$.get('/Spent/GetAllIngredient', function(allSpentItems) {
+$.get('/Recipe/GetByProduct?productId=' + id, function(currentIngredients) {
+if (allSpentItems.length === 0) {
+$("#ingredientSelectionList").html('<p style="text-align:center;">No data</p>');
+return;
+}
+allSpentItems.forEach(item => {
+let existing = currentIngredients.find(i => i.ingredientName === item.title);
+let isChecked = existing ? 'checked' : '';
+let qty = existing ? existing.qtyPerUnit : 1;
+
+let listItem = `
+<div class="ingredient-item-row">
+<label class="ing-label">
+<input type="checkbox" class="ing-checkbox" 
+    value="${item.id}" 
+    data-name="${item.title}" 
+    data-cost="${item.amount}" 
+    ${isChecked}>
+<span>${item.title} ($${item.amount})</span>
+</label>
+<div class="ing-controls">
+<input type="number" class="ing-qty-input" value="${qty}">
+<small>Unit</small>
+</div>
+</div>`;
+$("#ingredientSelectionList").append(listItem);
+});
+calculateTotalCost(); 
+});
+});
+}
+function closeIngredientModal() {
+$("#ingredientModal").fadeOut(200);
+}
+
+
+//=================================================//
+//              save intergrad
+//=================================================//
+function saveIngredients() {
+let selectedIngredients = [];
+$(".ingredient-item-row").each(function() {
+let checkbox = $(this).find(".ing-checkbox");
+if (checkbox.is(":checked")) {
+selectedIngredients.push({
+    IngredientName: checkbox.data("name"),
+    QtyPerUnit: $(this).find(".ing-qty-input").val(),
+    UnitName: "Unit",
+    CostPerUnit: checkbox.data("cost")
+});
+}
+});
+$.ajax({
+url: '/Recipe/Save',
+type: 'POST',
+contentType: 'application/json',
+data: JSON.stringify({
+ProductId: currentSelectedProductId,
+Ingredients: selectedIngredients
+}),
+success: function(res) {
+Swal.fire("success", "Save success", "success");
+closeIngredientModal();
+}
+});
+}
+
+
+
+//=================================================//
+//              calculate expens total
+//=================================================//
+function calculateTotalCost() {
+let total = 0;
+$(".ingredient-item-row").each(function() {
+let isChecked = $(this).find(".ing-checkbox").is(":checked");
+if (isChecked) {
+    let price = parseFloat($(this).find(".ing-checkbox").data("cost")) || 0;
+    let qty = parseFloat($(this).find(".ing-qty-input").val()) || 0;
+    total += (price * qty);
+}
+});
+$(".total-cost-display").text("Cost: $" + total.toFixed(2));
+}
+
+$(document).on("change", ".ing-checkbox, .ing-qty-input", function() {
+    calculateTotalCost();
+});
+
+
+
+
+
+
+
+
+
+</script>
+

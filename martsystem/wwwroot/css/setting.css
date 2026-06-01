@@ -1,0 +1,215 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  padding: 24px;
+  color: #1a1a2e;
+}
+
+.feature{
+  font-size: 20px;
+  font-weight: 800;
+  color: hsl(215, 15%, 22%);
+  padding: 15px;
+}
+:root {
+  --amber-light: #FEF3C7;
+  --navy:        #1E2D4E;
+  --navy-mid:    #3B4F70;
+  --label:       #4A5B7A;
+  --muted:       #9BACC8;
+  --bg-field:    #F3F6FA;
+  --border:      #3B4F70;
+  --white:       #FFFFFF;
+  --shadow:      0 4px 24px rgba(30,45,78,.08), 0 1px 4px rgba(30,45,78,.05);
+}
+
+.card-setting {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 2.5rem 2.75rem;
+  width: 100%;
+  border: 2px solid #3B4F70;
+  animation: rise .45s cubic-bezier(.22,.68,0,1.2) both;
+}
+ 
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: 2rem;
+}
+
+.header-icon {
+  width: 22px; height: 22px;
+  border: 2.5px solid var(--amber);
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.card-header h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -.02em;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 1.75rem;
+}
+ 
+.field { display: flex; flex-direction: column; gap: .45rem; }
+
+.field label {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.field input,
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-field);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: .78rem 1rem;
+  font-size: .95rem;
+  color: var(--navy);
+  width: 100%;
+  outline: none;
+}
+ 
+.field input::placeholder { color: var(--muted); }
+
+.field input[type="password"]::placeholder {
+  letter-spacing: .08em;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--amber); 
+
+}
+
+.select-wrap { position: relative; }
+
+.select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--muted);
+  pointer-events: none;
+}
+ 
+.select-wrap select { padding-right: 2.5rem; cursor: pointer; }
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: .5rem;
+  padding: .82rem 1.75rem;
+  background-color: hsl(215, 15%, 22%);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  letter-spacing: .01em;
+  transition: background .18s, transform .14s, box-shadow .18s;
+}
+
+.btn-save:hover  { background: var(--amber-dark); box-shadow: 0 6px 20px rgba(245,158,11,.45); transform: translateY(-1px); }
+.btn-save:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(245,158,11,.3); }
+
+.btn-icon {
+  width: 16px; height: 16px;
+  border: 2.5px solid rgba(255,255,255,.85);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+ 
+.divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--border);
+  margin: .25rem 0;
+}
+
+.footer-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 1.75rem;
+  align-items: end;
+}
+
+.footer-actions {
+  grid-column: 1 / -1;
+  padding-top: .5rem;
+}
+
+@media (max-width: 768px) {
+.card-setting {
+  padding: 1.5rem; 
+  border-radius: 16px;
+}
+
+.settings-grid, 
+.footer-row {
+  grid-template-columns: 1fr;
+  gap: 1.2rem;
+}
+
+.card-header {
+  margin-bottom: 1.5rem;
+  justify-content: center; 
+}
+
+.card-header h1 {
+  font-size: 1.2rem;
+}
+
+.footer-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-save {
+  width: 100%;
+  justify-content: center;
+  padding: 1rem;
+}
+}
+
+@media (max-width: 480px) {
+body {
+  padding: 15px 10px;
+}
+
+.feature {
+  font-size: 18px;
+  text-align: center;
+  padding: 10px;
+}
+
+.field input, 
+.field select {
+  font-size: 16px;
+  padding: 0.7rem 0.9rem;
+}
+
+.field label {
+  font-size: 0.7rem; 
+}
+}

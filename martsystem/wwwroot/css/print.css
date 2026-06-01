@@ -1,0 +1,211 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  padding: 24px;
+  color: #1a1a2e;
+}
+
+.feature{
+  font-size: 20px;
+  font-weight: 800;
+  color: hsl(215, 15%, 22%);
+  padding: 15px;
+}
+ 
+:root {
+  --amber-light: #FFF3DC;
+  --text-head:   #1E2D40;
+  --text-label:  hsl(215, 15%, 22%);
+  --text-muted:  #8FA8C0;
+  --bg-page:     #EEF2F7;
+  --bg-card-print:  #FFFFFF;
+  --border:      #3A5A7C;
+  --input-bg:    #F4F7FB;
+  --shadow:      0 8px 32px rgba(30,45,64,.10), 0 2px 8px rgba(30,45,64,.06);
+  --radius:      14px;
+  --radius-sm:   20px;
+}
+
+.card-print {
+  background: var(--bg-card-print);
+  border-radius: 20px;
+  padding: 36px 32px 32px;
+  width: 100%;
+  border: 2px solid #3A5A7C;
+  animation: slideUp .4s cubic-bezier(.22,.68,0,1.2) both;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+ 
+.header-icon {
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid var(--amber);
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+ 
+.card-header h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-head);
+  letter-spacing: -.3px;
+}
+ 
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 20px;
+
+}
+ 
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field.full { grid-column: 1 / -1; }
+
+label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-label);
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+
+input[type="text"],
+textarea,
+select {
+  width: 100%;
+  background: var(--input-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem;
+  color: var(--text-head);
+  outline: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+  appearance: none;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.55;
+}
+
+.select-wrap { position: relative; }
+
+.select-wrap select { padding-right: 38px; cursor: pointer; }
+
+.select-wrap::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--text-label);
+  pointer-events: none;
+}
+ 
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: transform .12s, box-shadow .12s, background .15s;
+}
+
+.btn:active { transform: scale(.97); }
+
+.btn-primary {
+  background: hsl(215, 15%, 22%);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  opacity: 0.8;
+}
+
+.btn-secondary {
+  background: var(--input-bg);
+  color: var(--text-head);
+  border: 1.5px solid var(--border);
+}
+
+.btn-secondary:hover {
+  opacity: 0.8;
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+.card-print {
+    padding: 24px 20px; 
+}
+
+.grid {
+    grid-template-columns: 1fr; 
+    gap: 15px;
+}
+
+.card-header h1 {
+    font-size: 1.15rem;
+}
+
+.actions {
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn {
+    width: 100%; 
+    justify-content: center; 
+}
+}
+
+@media (max-width: 480px) {
+body {
+    padding: 15px 10px;
+}
+
+.feature {
+    font-size: 18px;
+    text-align: center;
+}
+
+input[type="text"], 
+textarea, 
+select {
+    font-size: 16px; 
+}
+}

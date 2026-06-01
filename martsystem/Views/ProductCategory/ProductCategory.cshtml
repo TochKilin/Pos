@@ -1,0 +1,304 @@
+
+@{
+    ViewData["Title"] = "ProductCategory";
+}
+
+@model IEnumerable<martsystem.Models.CategoryModel>
+@section Styles{
+<link rel="stylesheet" href="/css/productcategory.css">
+}
+<h4 class="feature">
+    Product Category
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="product-box">
+<div class="left-box">
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Image</th> 
+    <th>Name</th>
+    <th>Product</th>
+    <th>Custom Attribute</th>
+    <th>CreateAt</th>
+    <th>UpdateAt</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="templateTableBody">
+</tbody>
+</table>
+</div>
+<div class="right-box">
+<div class="form-title">
+    Add Product Category
+</div>
+<div class="form-container">
+<form id="categoryForm" enctype="multipart/form-data"> 
+<input type="hidden" id="categoryId" name="Id" value="0">
+<div class="form-flex">
+<div class="left-col">
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Category name" type="text" name="TemplateName" id="TemplateName" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Product" id="TypeProduct" type="number" step="0.01" name="TypeProduct" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <textarea name="CustomAttribute" id="CustomAttribute">
+    </textarea>
+</div>
+</div>
+
+<div id="spinner" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:999; display:none;"></div>
+<div class="right-col">
+<div class="image-upload">
+<label for="fileInput" class="upload-box">
+<svg id="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="80" height="80">
+<defs>
+    <clipPath id="rc">
+        <rect x="50" y="50" width="400" height="400" rx="90" ry="90"/>
+    </clipPath>
+</defs>
+<rect x="50" y="50" width="400" height="400" rx="90" ry="90" fill="#3d3d3d"/>
+<circle cx="185" cy="188" r="42" fill="#f0f0f0" opacity="0.9"/>
+<path d="M50 360 L190 215 L285 320 L345 248 L450 360 L450 450 L50 450 Z"
+    fill="#555" clip-path="url(#rc)"/>
+</svg>
+<img id="preview" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:20px; position:absolute; top:0; left:0;"/>
+</label>
+<input type="file" id="fileInput" name="image" accept="image/*" hidden>
+<h4 class="text-image">Image</h4>
+</div>
+</div>
+</div>
+<div class="form-group">
+<button class="save-product" type="submit">
+    Save Product Category
+    <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="cancel-product">
+    Cancel
+    <i class="fa-solid fa-ban"></i>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<div id="spinner" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9999;">
+<div class="spinner-circle"></div>
+</div>
+
+<script>
+$(document).ready(function () {
+loadTemplates();
+$("#fileInput").change(function () {
+var file = this.files[0];
+if (file) {
+var reader = new FileReader();
+reader.onload = function (e) {
+    $("#preview").attr("src", e.target.result).show();
+    $("#icon").hide();
+};
+reader.readAsDataURL(file);
+}
+});
+
+//=================================================//
+//             save categry
+//=================================================//
+$("#categoryForm").submit(function (e) {
+e.preventDefault();
+var formData = new FormData(this);
+var id = $('#categoryId').val();
+var url = (id && id != "0") ? '/ProductCategory/Edit' : '/ProductCategory/Create';
+
+$('#spinner').show();
+$.ajax({
+url: url,
+type: 'POST',
+data: formData,
+contentType: false,
+processData: false,
+success: function (res) {
+if (res.success) {
+    Swal.fire({ icon: 'success', title: 'Success', text: 'Save Success!' });
+    resetForm();
+    loadTemplates();
+} else {
+    Swal.fire("Error", res.message || "Fails", "error");
+}
+},
+complete: function () {
+    $('#spinner').hide();
+}
+});
+});
+$(".cancel-product").click(function () {
+    resetForm();
+    });
+});
+
+//=================================================//
+//              resert
+//=================================================//
+function resetForm() {
+    $("#categoryForm")[0].reset();
+    $("#preview").hide();
+    $("#icon").show();
+    }
+function formatDate(dateStr) {
+var d = new Date(dateStr);
+var day   = String(d.getDate()).padStart(2, '0');
+var month = String(d.getMonth() + 1).padStart(2, '0');
+var year  = d.getFullYear(); 
+return `${day}-${month}-${year}`;
+}
+function loadTemplates() {
+$('#spinner').show();
+$.ajax({
+url: '/ProductCategory/GetTemplates',  
+type: 'GET',
+dataType: 'json',
+success: function (data) {
+console.log("DATA:", data); 
+var tbody = $('#templateTableBody');
+tbody.empty();
+if (data && data.length > 0) {
+$.each(data, function (index, item) {
+var imgHtml = item.image
+? `<img src="${item.image}" style="width:50px;height:50px;object-fit:cover;border-radius:8px;">`
+: `<span style="color:#aaa;font-size:12px;">No Image</span>`;
+
+var row = `<tr>
+<td>${item.id}</td>
+<td>${imgHtml}</td>
+<td>${item.templateName}</td>
+<td>${item.typeProduct}</td>
+<td>${item.customAttribute}</td>
+<td>${formatDate(item.createdAt)}</td>
+<td>${formatDate(item.updatedAt)}</td>
+<td>
+    <button type="button" class="edit" onclick="editCategory(${item.id})">
+        <i class="fa-solid fa-pen"></i>
+    </button>
+    <button type="button" class="delete" onclick="deleteCategory(${item.id})">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</td>
+</tr>`;
+tbody.append(row);
+});
+} else {
+    tbody.append(`<tr><td colspan="8" style="text-align:center;color:#aaa;">No data</td></tr>`);
+}
+},
+complete: function () {
+$('#spinner').hide();
+},
+error: function (xhr, status, err) {
+console.log("AJAX ERROR:", err);
+console.log("RESPONSE:", xhr.responseText);
+}
+});
+}
+
+//=================================================//
+//             delete
+//=================================================//
+function deleteCategory(id) {
+Swal.fire({
+title: 'Are you sur?',
+text: "Data will delete!",
+icon: 'warning',
+showCancelButton: true,
+confirmButtonColor: '#d33',
+cancelButtonColor: '#3085d6',
+confirmButtonText: 'Yes',
+cancelButtonText: 'No'
+}).then((result) => {
+if (result.isConfirmed) {
+$.ajax({
+url: '/ProductCategory/Delete?id=' + id,
+type: 'POST',
+success: function (res) {
+    if (res.success) {
+        Swal.fire('Deleted!', 'Delete success!', 'success');
+        loadTemplates();
+    } else {
+        Swal.fire('Error', res.message, 'error');
+    }
+},
+error: function (xhr) {
+    Swal.fire('Error', 'Status: ' + xhr.status, 'error');
+}
+});
+}
+});
+}
+
+//=================================================//
+//             edit
+//=================================================//
+function editCategory(id) {
+$('#spinner').show();
+$.ajax({
+url: '/ProductCategory/GetById?id=' + id,
+type: 'GET',
+success: function (res) {
+if (res) {
+$('#categoryId').val(res.id);
+$('#TemplateName').val(res.templateName);
+$('#TypeProduct').val(res.typeProduct);
+$('#CustomAttribute').val(res.customAttribute);
+if (res.image) {
+    $('#preview').attr('src', res.image).show();
+    $('#icon').hide();
+} else {
+    $('#preview').hide();
+    $('#icon').show();
+}
+$(".save-product").html('Update Category <i class="fa-solid fa-pen-to-square"></i>');
+$(".form-title").html('<span class="icon-sq" style="border-color: #f39c12;"></span> Edit Product Category');
+$('html, body').animate({ scrollTop: $(".right-box").offset().top }, 500);
+}
+},
+complete: function() {
+$('#spinner').hide();
+},
+error: function () {
+Swal.fire('Error', 'Do not take data', 'error');
+}
+});
+}
+
+//=================================================//
+//              edit
+//=================================================//
+function closeEditModal() {
+    $('#editModal').css('display', 'none');
+    $('#editForm')[0].reset();
+    $('#editPreview').hide();
+    $('#editIcon').show();
+}
+
+$('#editFileInput').change(function () {
+var file = this.files[0];
+if (file) {
+var reader = new FileReader();
+reader.onload = function (e) {
+    $('#editPreview').attr('src', e.target.result).show();
+    $('#editIcon').hide();
+};
+reader.readAsDataURL(file);
+}
+});
+
+</script>

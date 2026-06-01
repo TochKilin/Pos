@@ -1,0 +1,293 @@
+@{
+    ViewData["Title"] = "Promotion";
+}
+
+@section Styles{
+<link rel="stylesheet" href="/css/promotion.css">
+}
+<h4 class="feature">
+    Promotion Record
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="product-box">
+<div class="left-box">
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Discount</th>
+    <th>Start</th>
+    <th>End</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+
+<tbody id="promotionTable">
+
+</tbody>
+</table>
+</div>
+<div class="right-box">
+<div class="form-title">
+<span class="icon-sq"></span>
+Add Promotion
+</div>
+<div class="form-container">
+<form id="promotionForm" method="POST" enctype="multipart/form-data"> 
+<div class="form-flex" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+<input type="hidden" id="promotionId" value="0">
+<div class="form-group input-icon-wrap">
+<i class="fa-regular fa-pen-to-square"></i>
+<input placeholder="Note name" type="text" name="name" id="name" required>
+</div>
+
+<div class="form-group">
+<select name="type" id="type" class="selecttype">
+    <option value="">-- Select Type --</option>
+    <option value="percent">Percent (%)</option>
+    <option value="fixed">Fixed ($)</option>
+</select>
+</div>
+<div class="form-group input-icon-wrap">
+<i class="fa-regular fa-pen-to-square"></i>
+<input placeholder="Discount values" type="text" name="value" id="value" required>
+</div>
+<div class="form-group input-icon-wrap">
+<i class="fa-regular fa-pen-to-square"></i>
+<input placeholder="Min purchase" type="text" name="min_order" id="min_order" required>
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-calendar"></i>
+<input type="text"  id="startDate" placeholder="Start Date">
+</div>
+<div class="form-group input-icon-wrap">
+<i class="fa-regular fa-calendar"></i>
+<input type="text" id="endDate" placeholder="End Date">
+</div>
+<div class="form-group input-icon-wrap" style="grid-column: 1 / -1;">
+<textarea name="description" placeholder="Description"  id="description"></textarea>
+</div>
+</div>
+<div class="form-group">
+<button class="save-promotion">
+    Save Promotion 
+    <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="cancel-product">
+    Cancel
+    <i class="fa-solid fa-ban"></i>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+flatpickr("#startDate", {
+    dateFormat: "Y-m-d"
+});
+flatpickr("#endDate", {
+    dateFormat: "Y-m-d"
+});
+$(document).ready(function () {
+    loadPromotion();
+});
+
+//=================================================//
+//              load promotion
+//=================================================//
+function loadPromotion() {
+Swal.fire({
+    title: 'Loading...',
+    allowOutsideClick: false,
+    didOpen: () => Swal.showLoading()
+});
+$.ajax({
+url: '/Promotion/GetPromotions',
+type: 'GET',
+success: function (res) {
+if (!res.success) {
+Swal.fire("Error", res.message || "Load failed", "error");
+return;
+}
+let html = "";
+$.each(res.data, function (i, data) {
+let statusBadge = data.status == 1
+? `<span class="badge-active">Active</span>`
+: `<span class="badge-inactive">Inactive</span>`;
+
+html += `
+<tr>
+<td>${data.id}</td>
+<td>${data.name}</td>
+<td>${data.value}</td>
+<td>${data.startDate}</td>
+<td>${data.endDate}</td>
+<td>${statusBadge}</td>
+<td>
+    <button class="edit" onclick="editPromotion(${data.id})">
+        <i class="fa-solid fa-pencil"></i>
+    </button>
+    <button class="delete" onclick="deletePromotion(${data.id})">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</td>
+</tr>`;
+});
+$("#promotionTable").html(html);
+Swal.close();
+}
+});
+}
+
+//=================================================//
+//              save
+//=================================================//
+$("#promotionForm").submit(function (e) {
+e.preventDefault();
+let id = $("#promotionId").val();
+if ($("#type").val() == "" || $("#type").val() == null) {
+Swal.fire({
+    icon: 'warning',
+    title: 'Select Category (Type)',
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    timer: 2000,
+    confirmButtonColor: "#F5A623"
+});
+return;
+}
+let formData = {
+Id: id,
+Name: $("#name").val(),
+Type: $("#type").val(),
+Value: $("#value").val(),
+Min_Order: $("#min_order").val(),
+Start_Date: $("#startDate").val(),
+End_Date: $("#endDate").val()
+};
+let url = id == 0
+? '/Promotion/CreatePromotion'
+: '/Promotion/UpdatePromotion';
+Swal.fire({
+title: 'Saving...',
+allowOutsideClick: false,
+didOpen: () => Swal.showLoading()
+});
+
+$.ajax({
+url: url,
+type: 'POST',
+data: formData,
+success: function () {
+
+Swal.fire({
+icon: 'success',
+title: 'Success!',
+text: 'Save success',
+timer: 2000,
+timerProgressBar: true,
+confirmButtonColor: '#d33',
+cancelButtonColor: '#3085d6',
+showConfirmButton: false
+});
+
+loadPromotion();
+
+$("#promotionForm")[0].reset();
+$("#promotionId").val(0);
+},
+error: function () {
+Swal.fire({
+icon: 'error',
+title: 'Error!',
+text: 'Fails',
+confirmButtonColor: "#F5A623"
+});
+}
+});
+});
+
+
+//=================================================//
+//              delete
+//=================================================//
+function deletePromotion(id) {
+Swal.fire({
+title: "Are you sur?",
+text: "Delete success!",
+icon: "warning",
+showCancelButton: true,
+confirmButtonColor: '#d33',
+cancelButtonColor: '#3085d6',
+confirmButtonText: "Yes/No delete!",
+cancelButtonText: "Cencel",
+}).then((result) => {
+if (result.isConfirmed) {
+Swal.fire({
+title: 'Waiting...',
+allowOutsideClick: false,
+didOpen: () => Swal.showLoading()
+});
+$.ajax({
+url: '/Promotion/DeletePromotion',
+type: 'POST',
+data: { id: id },
+success: function () {
+Swal.fire({
+    icon: 'success',
+    title: 'Was delete!',
+    text: 'Delete success',
+    timer: 2000,
+    timerProgressBar: true,
+    showConfirmButton: false
+});
+loadPromotion();
+},
+error: function () {
+Swal.fire({
+    icon: 'error',
+    title: 'Fails!',
+    text: 'Can not delete',
+    confirmButtonColor: "#F5A623"
+});
+}
+});
+}
+});
+}
+
+//=================================================//
+//              edit promotion
+//=================================================//
+function editPromotion(id) {
+$.ajax({
+url: '/Promotion/GetPromotionById',
+type: 'GET',
+data: { id: id },
+success: function (data) {
+$("#promotionId").val(data.id);
+$("#name").val(data.name);
+$("#type").val(data.type);
+$("#value").val(data.value);
+$("#min_order").val(data.min_Order);
+if ($("#startDate").hasClass("flatpickr-input")) {
+    $("#startDate")[0]._flatpickr.setDate(data.start_Date);
+    $("#endDate")[0]._flatpickr.setDate(data.end_Date);
+} else {
+    flatpickr("#startDate").setDate(data.start_Date);
+    flatpickr("#endDate").setDate(data.end_Date);
+}
+}
+});
+}
+
+
+</script>

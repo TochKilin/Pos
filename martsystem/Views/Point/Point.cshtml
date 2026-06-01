@@ -1,0 +1,263 @@
+@{
+    ViewData["Title"] = "Point";
+}
+@section Styles{
+<link rel="stylesheet" href="/css/point.css">
+}
+<h4 class="feature">
+    Point Recorde
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="product-box">
+<div class="left-box">
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Customer</th>
+    <th>Phone</th>
+    <th>Point</th>
+    <th>Total Spent</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="pointTable">   
+</tbody>
+</table>
+</div>
+<div class="right-box">
+<div class="form-title">
+    <span class="icon-sq"></span>
+    Add Point
+</div>
+<div class="form-container">
+<form id="pointForm" method="POST" enctype="multipart/form-data"> 
+<div class="form-flex">
+<div class="left-col">
+<div class="form-group input-icon-wrap">
+<select id="customerId" name="CustomerId">
+<option value="">Seclect Customer</option>
+</select>
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Total point" type="number" step="0.01" name="TotalPoint" required id="totalPoint">
+</div>
+<div class="form-group input-icon-wrap">
+    <i class="fa-regular fa-pen-to-square"></i>
+    <input placeholder="Total spent" type="number" step="0.01"  id="totalSpent"  name="TotalSpent" required>
+</div>
+<div class="form-group input-icon-wrap">
+<select id="status" name="Status">
+    <option value="1">Active</option>
+    <option value="0">Inactive</option>
+</select>
+</div>
+</div>
+</div>
+<div class="form-group">
+<button class="save-product" type="submit">
+    Save Point 
+    <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="cancel-product">
+    Cancel
+    <i class="fa-solid fa-ban"></i>
+</button>
+</div>
+</form>
+    </div>
+</div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  $(document).ready(function () {
+    loadPoints();
+    loadCustomers();
+});
+
+//=================================================//
+//             save
+//=================================================//
+$("#pointForm").submit(function (e) {
+e.preventDefault();
+let id = $(this).attr("data-id");
+let url = id ? "/Point/Edit" : "/Point/Create";
+let formData = {
+    Id: id,
+    CustomerId: $("#customerId").val(),
+    TotalPoint: $("#totalPoint").val(),
+    TotalSpent: $("#totalSpent").val(),
+    Status: $("#status").val()
+};
+$.ajax({
+url: url,
+type: "POST",
+data: formData,
+success: function (res) {
+if (res.success) {
+    alert("Success!");
+    loadPoints();
+    $("#pointForm")[0].reset();
+    $("#pointForm").removeAttr("data-id");
+} else {
+    alert(res.message);
+}
+}
+});
+});
+
+//=================================================//
+//             load
+//=================================================//
+function loadPoints() {
+$.ajax({
+url: '/Point/GetAll',
+type: 'GET',
+success: function (res) {
+if (!res.success) {
+alert(res.message || "Load data error!");
+return;
+}
+let tbody = $("#pointTable");
+tbody.empty();
+$.each(res.data, function (i, p) {
+let status = p.status == 1
+    ? `<span class="badge-active">Active</span>`
+    : `<span class="badge-inactive">Inactive</span>`;
+
+let row = `
+<tr>
+<td>${p.id}</td>
+<td>${p.customer}</td>
+<td>${p.phone}</td>
+<td>${p.totalPoint}</td>
+<td>$${p.totalSpent}</td>
+<td>${status}</td>
+<td>
+    <button class="edit" data-id="${p.id}">
+        <i class="fa-solid fa-pencil"></i>
+    </button>
+    <button class="delete" data-id="${p.id}">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</td>
+</tr>`;
+
+tbody.append(row);
+});
+},
+error: function () {
+alert("Load data error!");
+}
+});
+}
+
+
+//=================================================//
+//             load
+//=================================================//
+function loadCustomers() {
+$.ajax({
+url: '/Customer/GetAll',
+type: 'GET',
+success: function (res) {
+let select = $("#customerId");
+select.empty();
+select.append(`<option value="">Select Customer</option>`);
+let items = res.success ? res.data : res;
+$.each(items, function (i, c) {
+    let name = c.name || c.Name || "Unknown";
+    let id = c.id || c.Id;
+    select.append(`<option value="${id}">${name}</option>`);
+});
+},
+error: function () {
+console.error("Error loading customers");
+}
+});
+}
+
+$(document).on("click", ".delete", function () {
+let id = $(this).data("id");
+if (!id) {
+    Swal.fire({
+        icon: "error",
+        title: "Missing ID!"
+    });
+    return;
+}
+
+Swal.fire({
+title: "Are you sure?",
+text: "This will delete data!",
+icon: "warning",
+showCancelButton: true,
+confirmButtonColor: '#d33',
+cancelButtonColor: '#3085d6',
+confirmButtonText: "Yes, delete it!"
+}).then((result) => {
+if (result.isConfirmed) {
+
+$.ajax({
+url: '/Point/Delete/' + id,
+type: 'POST',
+success: function (res) {
+if (res.success) {
+Swal.fire({
+    icon: 'success',
+    title: 'Deleted!',
+    timer: 1200,
+    showConfirmButton: false
+});
+
+loadPoints();
+} else {
+Swal.fire({
+    icon: 'error',
+    title: 'Delete failed!'
+});
+}
+},
+error: function (xhr) {
+console.log(xhr.responseText); 
+Swal.fire({
+    icon: 'error',
+    title: 'Server Error',
+    text: 'Cannot delete data!'
+});
+}
+});
+}
+});
+});
+
+$(document).on("click", ".edit", function () {
+let id = $(this).data("id");
+console.log("Edit ID =", id); 
+if (!id) {
+    alert("Missing ID");
+    return;
+}
+
+$.ajax({
+url: '/Point/GetById/' + id,
+type: 'GET',
+success: function (res) {
+
+if (!res.success) {
+    alert(res.message);
+    return;
+}
+let d = res.data;
+$("#customerId").val(d.customerId);
+$("#totalPoint").val(d.totalPoint);
+$("#totalSpent").val(d.totalSpent);
+$("#status").val(d.status);
+$("#pointForm").attr("data-id", d.id);
+}
+});
+});
+</script>

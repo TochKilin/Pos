@@ -1,0 +1,641 @@
+@{
+    ViewData["Title"] = "StockPage";
+}
+@section Styles{
+<link rel="stylesheet" href="~/css/stock.css?p=16">
+}
+<h4 class="feature">
+    Stock Record
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="summary-grid">
+<div class="summary-card">
+<div class="summary-icon green">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="2.5">
+    <rect x="3" y="3" width="18" height="18" rx="3"/>
+  </svg>
+</div>
+  <input type="hidden" id="edit-id">
+<div>
+  <div class="number" id="sum-in-stock">0</div>
+  <div class="label">In Stock</div>
+</div>
+</div>
+
+<div class="summary-card">
+  <div class="summary-icon yellow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="2.5">
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+  </div> 
+  <div>
+    <div class="number" id="sum-low-stock">0</div>
+    <div class="label">Daily Sales</div> 
+  </div>
+</div>
+ 
+<div class="summary-card">
+<div class="summary-icon red">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2.5">
+    <rect x="3" y="3" width="18" height="18" rx="3"/>
+  </svg>
+</div>
+<div>
+  <div class="number" id="sum-out-stock"></div>
+  <div class="label">Out of Stock</div>
+</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-icon blue">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2.5">
+    <circle cx="12" cy="12" r="9"/>
+    <text x="12" y="16" text-anchor="middle" font-size="11" fill="#3498db" stroke="none" font-weight="bold">$</text>
+  </svg>
+</div>
+<div>
+  <div class="number" id="sum-value"></div>
+  <div class="label">Stock Value</div>
+</div>
+</div>
+</div>
+<div class="form-card">
+<div class="form-title">
+<span class="icon-sq"></span>
+Add Stock
+</div>
+<div class="form-row cols-3">
+<div class="form-group">
+  <label>Product Name <span class="req">*</span></label>
+  <select id="productSelect" onchange="onProductChange()">
+    <option>-- Select Product ☕ -- </option>
+  </select>
+</div>
+
+<div class="form-group">
+<label>Category</label>
+<input id="categoryDisplay" type="text" value="Coffee" readonly style="background:#f8f9fa; color:#888;" />
+</div>
+
+<div class="form-group">
+<label>Status</label>
+<select id="statusSelect" style="border-color:#f39c12;">
+  <option value="active">Active</option>
+  <option value="inactive">Inactive</option>
+</select>
+</div>
+</div>
+<div class="info-boxes">
+<div class="info-box green">
+  <div class="box-label">Current Stock</div>
+  <div  class="box-value" id="current-stock-display">0</div>
+</div>
+<div class="info-box blue">
+  <div class="box-label">After Restock</div>
+  <div class="box-value" id="after-restock-display">
+    <span class="box-dash"></span>
+  </div>
+</div>
+<div class="info-box yellow">
+  <div class="box-label">Total Cost</div>
+  <div class="box-value" id="total-cost-display">$0.00</div>
+</div>
+</div>
+<div class="form-row cols-4">
+<div class="form-group">
+  <label>Current Stock <span class="req">*</span></label>
+  <input type="number" id="restock-qty" placeholder="0" min="0" oninput="recalculate()" />
+</div>
+<div class="form-group">
+  <label>Unit</label>
+  <select>
+    <option>Piece</option>
+    <option>Box</option>
+    <option>kg</option>
+    <option>Liter</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label>Cost Price ($) <span class="req">*</span></label>
+  <input type="number" id="cost-price" placeholder="0.00" step="0.01" min="0" oninput="recalculate()" />
+</div>
+<div class="form-group">
+  <label>Min Stock Alert</label>
+  <input type="number" id="min-stock-alert" placeholder="e.g. 10" min="0" />
+</div>
+</div>
+<div class="form-row cols-4">
+<div class="form-group">
+  <label>Supplier</label>
+  <select id="supplierSelect">
+    <option>— None —</option>
+    <option>Supplier A</option>
+    <option>Supplier B</option>
+  </select>
+</div>
+<div class="form-group">
+<label >Date Received <span class="req">*</span></label>
+<input id="dateReceived" type="date" value="2026-03-22" />
+</div>
+<div class="form-group">
+<label>Expiry Date</label>
+<input id="expiryDate" type="date" />
+</div>
+<div class="form-group">
+<label>Invoice / Ref No.</label>
+<input id="invoiceNo" type="text" placeholder="INV-2026-001" />
+</div>
+</div>
+<div class="form-group">
+<label>Notes</label>
+<textarea id="note" placeholder="Additional notes about this stock batch..."></textarea>
+</div>
+<div class="form-footer">
+<div class="btn-group">
+<button class="btn-save" id="btn-save-main" onclick="saveStock()">
+   Save Stock <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="btn-reset" onclick="resetForm()">
+   Reset <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="btn-export-stock" id="btn-export-stock" onclick="exportStock()">
+   Export Stock <i class="fa-solid fa-file-export"></i>
+</button>
+</div>
+<span class="required-note">* required fields</span>
+</div>
+</div>
+<div class="card-table">
+<div class="top-bar stock-top-bar" style="margin-top:20px;">
+  <div class="page-title">
+    <span class="title-icon"></span>
+    Stock List
+  </div>
+  <div class="top-controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search product..." oninput="filterTable()" />
+    </div>
+    <select  class="category-select" id="categoryFilter" onchange="filterTable()">
+    </select>
+  </div>
+</div>
+<table>
+<thead>
+  <tr>
+    <th>ID</th>
+    <th>Product</th>
+    <th>Category</th>
+    <th>Current Stock</th>
+    <th>Min Stock</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>
+</thead>
+<tbody id="stock-tbody"></tbody>
+</table>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>  
+
+<script>
+flatpickr("#startDate", {
+  dateFormat: "Y-m-d"
+});
+flatpickr("#endDate", {
+  dateFormat: "Y-m-d"
+});
+  
+
+let stockData = [];
+const statusLabel = { "active": "Active", "low-stock": "Low Stock", "inactive": "Inactive" };
+async function loadInitialData() {
+try {
+const response = await fetch('/StockPage/GetStock');
+const res = await response.json();
+if (!res.success) {
+  console.log(res.message);
+  return;
+}
+const data = res.data;
+stockData = data.map(item => ({
+  id: item.id,
+  name: item.name,
+  category: item.category,
+  stock: item.stock,
+  minStock: item.minStock,
+  status: item.status,
+  cost: item.cost, 
+  supplierName: item.supplier, 
+  supplierId: item.supplierId, 
+  invoiceNo: item.invoiceNo,
+  expiryDate: item.expiryDate,
+  note: item.note
+}));
+
+
+const select = document.getElementById('productSelect');
+if (select) {
+  let options = '<option value="">-- Select Product ☕ --</option>';
+  stockData.forEach(p => {
+      options += `<option value="${p.id}">${p.name}</option>`;
+  });
+  select.innerHTML = options;
+}
+renderTable(stockData);
+updateSummary(stockData);
+} catch (err) { 
+console.error("Error loading data:", err);
+}
+}
+
+//=================================================//
+//             get data in table
+//=================================================//
+function renderTable(data) {
+const tbody = document.getElementById('stock-tbody');
+if (!data || data.length === 0) {
+tbody.innerHTML = '<tr class="no-result"><td colspan="7">No products found.</td></tr>';
+return;
+}
+tbody.innerHTML = data.map(item => `
+<tr>
+<td class="col-id">${item.id}</td>
+<td class="col-product">${item.name}</td>
+<td><span class="cat-pill">${item.category}</span></td>
+<td class="col-stock">${item.stock}</td>
+<td class="col-min">${item.minStock}</td>
+<td><span class="badge ${item.status}">${statusLabel[item.status] || item.status}</span></td>
+<td class="col-action">
+<div class="action-btns">
+<button class="btn-icon-table btn-edit" onclick="editRow(${item.id})">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+</button>
+</div>
+</td>
+</tr>
+`).join('');
+}
+
+//=================================================//
+//              change product
+//=================================================//
+function onProductChange() {
+const productId = document.getElementById('productSelect').value;
+const product = stockData.find(p => p.id == productId);
+if (product) {
+  document.getElementById('current-stock-display').textContent = product.stock;
+  document.getElementById('categoryDisplay').value = product.category; 
+  recalculate();
+} else {
+  document.getElementById('current-stock-display').textContent = "0";
+  document.getElementById('categoryDisplay').value = "—";
+}
+}
+
+//=================================================//
+//              recaculate
+//=================================================//
+function recalculate() {
+const qty = parseFloat(document.getElementById('restock-qty').value) || 0;
+const cost = parseFloat(document.getElementById('cost-price').value) || 0;
+const afterEl = document.getElementById('after-restock-display');
+const costDisplayEl = document.getElementById('total-cost-display');
+const productId = document.getElementById('productSelect').value;
+const product = stockData.find(p => p.id == productId);
+if (product && qty > 0) {
+    afterEl.textContent = product.stock + qty;
+} else if (qty > 0) {
+    afterEl.textContent = qty;
+} else {
+    afterEl.innerHTML = '<span class="box-dash"></span>';
+}
+const total = qty * cost;
+costDisplayEl.textContent = '$' + total.toFixed(2);
+}
+
+//=================================================//
+//             update somary recipt
+//=================================================//
+function updateSummary(data) {
+const inStock = data.length;
+const lowStock = data.filter(i => i.stock <= i.minStock && i.stock > 0).length;
+const outOfStock = data.filter(i => i.stock <= 0).length;
+const totalValue = data.reduce((sum, item) => sum + (item.stock * 1.5), 0);
+document.getElementById('sum-in-stock').textContent = inStock;
+document.getElementById('sum-low-stock').textContent = lowStock;
+document.getElementById('sum-out-stock').textContent = outOfStock;
+document.getElementById('sum-value').textContent = '$' + totalValue.toLocaleString();
+}
+
+
+//=================================================//
+//              save stock
+//=================================================//
+async function saveStock() {
+const productId = document.getElementById('productSelect').value;
+const qty = document.getElementById('restock-qty').value;
+const cost = document.getElementById('cost-price').value;
+const supplierId = document.getElementById('supplierSelect').value;
+const invoice = document.getElementById('invoiceNo').value;
+const expiry = document.getElementById('expiryDate').value;
+const noteValue = document.getElementById('note').value;
+if (!productId || !qty || !cost) {
+    Swal.fire('Confirm', 'Please complete product, quantity, និង cost!', 'warning');
+    return;
+}
+
+
+//=================================================//
+//              pay product
+//=================================================//
+const payload = {
+  product_id: parseInt(productId),
+  quantity: parseInt(qty),
+  cost_price: parseFloat(cost),
+  total_cost: parseFloat(qty) * parseFloat(cost),
+  supplier_id: supplierId ? parseInt(supplierId) : null, 
+  invoice_no: invoice,
+  expiry_date: expiry,
+  note: noteValue
+};
+try {
+const response = await fetch('/StockPage/SaveStockIn', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload)
+});
+if (response.ok) {
+  Swal.fire('Success', 'Save Success!', 'success');
+  resetForm();
+  await loadInitialData(); 
+} else {
+  Swal.fire('Fails', 'Save Fails!', 'error');
+}
+} catch (err) {
+console.error("Save Error:", err);
+}
+}
+
+
+//=================================================//
+//              clear form
+//=================================================//
+function resetForm() {
+  document.getElementById('edit-id').value = ""; 
+  document.getElementById('productSelect').value = "";
+  document.getElementById('restock-qty').value = "";
+  document.getElementById('cost-price').value = "";
+  document.getElementById('min-stock-alert').value = "";
+  document.getElementById('statusSelect').value = "active";
+  
+  const saveBtn = document.getElementById('btn-save-main');
+  saveBtn.innerHTML = 'Save Stock <i class="fa-solid fa-floppy-disk"></i>';
+  saveBtn.setAttribute('onclick', 'saveStock()');
+}
+
+
+//=================================================//
+//              udate stock 
+//=================================================//
+document.addEventListener('DOMContentLoaded', loadInitialData);
+async function updateStock() {
+const payload = {
+  id: parseInt(document.getElementById("edit-id").value),
+  stock: parseInt(document.getElementById("edit-stock").value),
+  minStock: parseInt(document.getElementById("edit-minstock").value)
+};
+try {
+const response = await fetch('/StockPage/UpdateStock', {
+method: 'POST',
+headers: {
+  'Content-Type': 'application/json'
+},
+body: JSON.stringify(payload)
+});
+const result = await response.json();
+if (result.success) {
+alert("Stock updated successfully!");
+closeModal();
+loadInitialData(); 
+} 
+else {
+alert("Update failed!");
+}
+} catch (error) {
+console.error("Update Error:", error);
+}
+}
+
+
+//=================================================//
+//             bind edit table data
+//=================================================//
+function editRow(id) {
+const item = stockData.find(x => x.id == id);
+if (!item) return;
+document.getElementById("edit-id").value = item.id;
+document.getElementById('productSelect').value = item.id;
+document.getElementById('categoryDisplay').value = item.category;
+document.getElementById('current-stock-display').textContent = item.stock;
+document.getElementById('restock-qty').value = item.stock; 
+document.getElementById('cost-price').value = item.cost || 0;
+document.getElementById('min-stock-alert').value = item.minStock || 0;
+document.getElementById('supplierSelect').value = item.supplierId || "";
+document.getElementById('invoiceNo').value = item.invoiceNo || "";
+document.getElementById('statusSelect').value = (item.status === 'active' || item.status == 1) ? 'active' : 'inactive';
+document.getElementById('expiryDate').value = item.expiryDate ? item.expiryDate.split('T')[0] : "";
+document.getElementById('note').value = item.note || "";
+const saveBtn = document.getElementById('btn-save-main');
+saveBtn.innerHTML = '<span class="btn-icon"></span> Update Stock';
+saveBtn.setAttribute('onclick', 'updateStockFromMainForm()');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+recalculate();
+}
+
+
+//=================================================//
+//              update stock
+//=================================================//
+async function updateStockFromMainForm() {
+const idValue = document.getElementById('edit-id').value;
+const stockValue = document.getElementById('restock-qty').value; 
+const minStockValue = document.getElementById('min-stock-alert').value;
+const statusValue = document.getElementById('statusSelect').value;
+if (!idValue) {
+  Swal.fire('Warning', 'Please select the product!', 'warning');
+  return;
+}
+
+
+//=================================================//
+//              load recept print
+//=================================================//
+const payload = {
+  Id: parseInt(idValue),
+  Stock: parseInt(stockValue) || 0,       
+  MinStock: parseInt(minStockValue) || 0,
+  Status: (statusValue === 'active') ? 1 : 0
+};
+try {
+const response = await fetch('/StockPage/UpdateStock', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload)
+});
+const result = await response.json();
+if (result.success) {
+  Swal.fire('success', 'Data is update!', 'success');
+  resetForm();
+  await loadInitialData(); 
+} else {
+  Swal.fire('បរាជ័យ', result.message || "Update failed!", 'error');
+}
+} catch (error) {
+  console.error("Update Error:", error);
+  Swal.fire('Error', 'false to connection!', 'error');
+}
+}
+
+
+//=================================================//
+//              get suplier
+//=================================================//
+async function fetchSuppliers() {
+const res = await fetch('/StockPage/GetSuppliers');
+const data = await res.json();
+if (!Array.isArray(data)) {
+  console.error("Server error:", data.message);
+  return;
+}
+let options = '<option value="">— Select Supplier —</option>';
+data.forEach(s => {
+  options += `<option value="${s.id}">${s.name}</option>`;
+});
+document.getElementById('supplierSelect').innerHTML = options;
+}
+
+
+//=================================================//
+//              search product 
+//=================================================//
+function filterTable() {
+const searchInput = document.querySelector('.top-controls #searchInput');
+const categoryFilter = document.querySelector('.top-controls #categoryFilter');
+const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : "";
+const selectedCat = categoryFilter ? categoryFilter.value : "";
+if (!stockData || stockData.length === 0) return;
+const filtered = stockData.filter(item => {
+const name = String(item.name || "").toLowerCase();
+const cat = String(item.category || "");
+const matchesSearch = name.includes(searchTerm);
+const matchesCategory = (selectedCat === "" || cat === selectedCat);
+  return matchesSearch && matchesCategory;
+});
+renderTable(filtered);
+}
+
+
+//=================================================//
+//              get category
+//=================================================//
+async function fetchCategories() {
+try {
+const res = await fetch('/StockPage/GetCategories');
+const data = await res.json();
+
+if (!Array.isArray(data)) {
+  console.error("Server error:", data.message);
+  return;
+}
+
+
+//=================================================//
+//              filter select
+//=================================================//
+const filterSelect = document.getElementById('categoryFilter');
+let options = '<option value="">All Categories</option>';
+
+data.forEach(cat => {
+  options += `<option value="${cat.name}">${cat.name}</option>`;
+});
+filterSelect.innerHTML = options;
+} catch (err) {
+console.error("Error fetching categories:", err);
+}
+}
+
+//=================================================//
+//              Loads init app
+//=================================================//
+document.addEventListener('DOMContentLoaded', () => {
+  loadInitialData();
+  fetchSuppliers();
+  fetchCategories(); 
+});
+
+
+//=================================================//
+//              Get sal daily
+//=================================================//
+async function updateDailySalesSummary() {
+try {
+const response = await fetch('/StockPage/GetDailySalesCount');
+const res = await response.json();
+if (res.success) {
+const salesElement = document.getElementById('sum-low-stock');
+if(salesElement) {
+    salesElement.textContent = res.count;
+}
+}
+} catch (err) {
+console.error("Error:", err);
+}
+}
+
+function updateSummary(data) {
+const inStock = data.length;
+const outOfStock = data.filter(i => i.stock <= 0).length;
+const totalValue = data.reduce((sum, item) => sum + (item.stock * 1.5), 0);
+document.getElementById('sum-in-stock').textContent = inStock;
+document.getElementById('sum-out-stock').textContent = outOfStock;
+document.getElementById('sum-value').textContent = '$' + totalValue.toLocaleString();
+updateDailySalesSummary();
+}
+
+
+function exportStock() {
+Swal.fire({
+title: 'Export Stock Report',
+text: 'Please choose Export:',
+icon: 'question',
+showCancelButton: true,
+showDenyButton: true,
+confirmButtonText: '<i class="fa-solid fa-calendar-day"></i> Daily',
+denyButtonText: '<i class="fa-solid fa-calendar-week"></i> Weekly',
+cancelButtonText: '<i class="fa-solid fa-calendar-days"></i> Monthly',
+confirmButtonColor: '#3498db',
+denyButtonColor: '#f39c12',
+cancelButtonColor: '#2ecc71',
+footer: '<span style="color: #e74c3c">Note: system is  Excel (.xlsx)</span>'
+}).then((result) => {
+let reportType = "";
+if (result.isConfirmed) {
+    reportType = "day";
+} else if (result.isDenied) {
+    reportType = "weekly";
+} else if (result.dismiss === Swal.DismissReason.cancel) {
+    reportType = "month";
+} else {
+    return; 
+}
+window.location.href = `/StockPage/ExportToExcel?type=${reportType}`;
+});
+}
+
+</script>

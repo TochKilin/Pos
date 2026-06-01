@@ -1,0 +1,284 @@
+@{
+    ViewData["Title"] = "Spent";
+}
+@section Styles{
+<link rel="stylesheet" href="/css/spent.css">
+}
+<h4 class="feature">
+    Spent Record
+    <i class="fa-solid fa-book-open"></i>
+</h4>
+<div class="product-box">
+<div class="left-box">
+<table>
+<thead>
+<tr>
+    <th>Title</th>
+    <th>Amount</th>
+    <th>Category</th>
+    <th>Note</th>
+    <th>User</th>
+    <th>Create At</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+</div>
+<div class="right-box">
+<div class="form-title">
+<span class="icon-sq"></span>
+Add Spent
+</div>
+<div class="form-container">
+<form id="expenseForm" method="POST" enctype="multipart/form-data"> 
+<div class="form-flex" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+
+<div class="form-group input-icon-wrap">
+<i class="fa-regular fa-pen-to-square"></i>
+<input placeholder="Expent name" type="text" name="Title" required>
+</div>
+
+<div class="form-group">
+<select name="Category" class="selecttype">
+    <option value="">Select category</option>
+</select>
+</div>
+
+<div class="form-group input-icon-wrap">
+<i class="fa-regular fa-pen-to-square"></i>
+<input  placeholder="Amount" type="number" name="Amount" step="any" required>
+</div>
+
+<div class="form-group input-icon-wrap" style="grid-column: 1 / -1;">
+<textarea name="Note" placeholder="Note"></textarea>
+</div>
+
+</div>
+<div class="form-group">
+<button class="save-product">
+    Save Spent 
+    <i class="fa-solid fa-floppy-disk"></i>
+</button>
+<button class="cancel-product">
+    Cancel
+    <i class="fa-solid fa-ban"></i>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+//=================================================//
+//             form
+//=================================================//
+let editingId = null;
+$("#expenseForm").submit(function (e) {
+e.preventDefault();
+let data = {
+title:       $("input[name='Title']").val(),
+amount:      parseFloat($("input[name='Amount']").val()),
+category_id: parseInt($("select[name='Category']").val()),
+note:        $("textarea[name='Note']").val()
+};
+if (!data.category_id) {
+Swal.fire({
+    icon: "warning",
+    title: "Select Category!",
+    text: "Select Category after save",
+    confirmButtonColor: "#F5A623"
+});
+return;
+}
+Swal.fire({
+title: "waiting...",
+allowOutsideClick: false,
+didOpen: () => Swal.showLoading()
+});
+
+if (editingId) {
+data.id = editingId;
+$.post("/Spent/Update", data, function (res) {
+if (res.success) {
+Swal.fire({
+icon: "success",
+title: "Edit!",
+text: "Edit success",
+confirmButtonColor: "#F5A623",
+timer: 2000,
+timerProgressBar: true
+});
+resetForm();
+loadExpense();
+} else {
+Swal.fire({
+icon: "error",
+title: "Fails!",
+text: res.error,
+confirmButtonColor: "#F5A623"
+});
+}
+});
+} else {
+$.post("/Spent/Insert", data, function (res) {
+if (res.success) {
+Swal.fire({
+icon: "success",
+title: "Saved!",
+text: "save success",
+confirmButtonColor: "#F5A623",
+timer: 2000,
+timerProgressBar: true
+});
+resetForm();
+loadExpense();
+} else {
+Swal.fire({
+icon: "error",
+title: "Fails!",
+text: res.error,
+confirmButtonColor: "#F5A623"
+});
+}
+});
+}
+});
+
+//=================================================//
+//              reset form
+//=================================================//
+function resetForm() {
+$("#expenseForm")[0].reset();
+$("select[name='Category']").val("0");
+editingId = null;
+@* $(".form-title span").last().text("Add Spent"); *@
+$(".save-product").html('Save Spent <i class="fa-solid fa-floppy-disk"></i>');
+}
+$(".cancel-product").on("click", function (e) {
+    e.preventDefault();
+    resetForm();
+});
+
+
+//=================================================//
+//              load expence
+//=================================================//
+function loadExpense() {
+$.get("/Spent/GetAll", function (res) {
+
+if (!res.success) {
+    Swal.fire("Error", res.message || "Failed to load", "error");
+    return;
+}
+let data = res.data; 
+let html = "";
+
+data.forEach(e => {
+html += `
+<tr>
+<td>${e.title}</td>
+<td>${e.amount}</td>
+<td>${e.category}</td>
+<td>${e.note ?? ''}</td>
+<td>${e.user ?? ''}</td>
+<td>${e.date}</td>
+<td>
+    <button class="edit" onclick="editExpense(${e.id})">
+        <i class="fa-solid fa-pencil"></i>
+    </button>
+    <button class="delete" onclick="deleteExpense(${e.id})">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</td>
+</tr>`;
+});
+$("tbody").html(html);
+});
+}
+
+//=================================================//
+//              edit
+//=================================================//
+function editExpense(id) {
+$.get("/Spent/GetById?id=" + id, function (e) {
+if (!e) {
+Swal.fire({
+icon: "error",
+title: "No data!",
+text: "Record no",
+confirmButtonColor: "#F5A623"
+});
+return;
+}
+editingId = e.id;
+$("input[name='Title']").val(e.title);
+$("input[name='Amount']").val(e.amount);
+$("select[name='Category']").val(e.category_id);
+$("textarea[name='Note']").val(e.note);
+$(".save-product").html('Update Spent <i class="fa-solid fa-floppy-disk"></i>');
+});
+}
+
+//=================================================//
+//              delete
+//=================================================//
+function deleteExpense(id) {
+Swal.fire({
+title: "Are sur?",
+text: "Delete Success!",
+icon: "warning",
+showCancelButton: true,
+confirmButtonColor: "#E7180B",
+cancelButtonColor: "#4A5565",
+confirmButtonText: "yess!",
+cancelButtonText: "Cancel"
+}).then(result => {
+if (result.isConfirmed) {
+Swal.fire({
+title: "កំពុងលុប...",
+allowOutsideClick: false,
+didOpen: () => Swal.showLoading()
+});
+$.post("/Spent/Delete", { id }, function (res) {
+if (res.success) {
+Swal.fire({
+    icon: "success",
+    title: "Delete success!",
+    confirmButtonColor: "#F5A623",
+    timer: 1500,
+    timerProgressBar: true,
+    showConfirmButton: false
+});
+loadExpense();
+} else {
+Swal.fire({
+    icon: "error",
+    title: "Proble!",
+    text: res.error,
+    confirmButtonColor: "#F5A623"
+});
+}
+});
+}
+});
+}
+
+//=================================================//
+//             laod category
+//=================================================//
+function loadCategory() {
+$.get("/Spent/GetCategories", function (data) {
+    let html = `<option value="0">ជ្រើសរើស Category</option>`;
+    data.forEach(c => { html += `<option value="${c.id}">${c.name}</option>`; });
+    $("select[name='Category']").html(html);
+});
+}
+loadExpense();
+loadCategory();
+</script>

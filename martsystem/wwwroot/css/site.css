@@ -1,0 +1,128 @@
+/* ================================================= */
+/*  DARK MODE STYLE          */
+/* ================================================= */
+
+/* .badge-telegram-dot {
+width: 12px !important;
+height: 12px !important;
+background-color: #ff4757; 
+border-radius: 50% !important;
+display: inline-block !important;
+margin-left: 8px;
+border: 2px solid white;
+box-shadow: 0 0 5px rgba(0,0,0,0.2);
+animation: pulse-dot 1.5s infinite;
+} */
+
+@keyframes pulse-dot {
+0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(0, 255, 76, 0.7); }
+70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(255, 71, 87, 0); }
+100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+}
+/* #sync-badge {
+background-color: #ff4757; 
+color: white;             
+font-size: 12px;        
+font-weight: bold;
+padding: 2px 8px;          
+border-radius: 50%;      
+position: relative;      
+top: -10px;            
+left: 5px;               
+box-shadow: 0 2px 5px rgba(0,0,0,0.3); 
+border: 2px solid white;  
+} */
+
+body.dark-theme {
+    background-color: #121212 !important;
+    color: #e2e8f0 !important;
+}
+
+
+body.dark-theme .main-menu {
+    background-color: #1e1e1e !important;
+    border-color: #334155 !important;
+}
+
+body.dark-theme .main-menu-category a p,
+body.dark-theme .main-menu-category-all a,
+body.dark-theme .header-line {
+    color: #e2e8f0 !important;
+}
+
+body.dark-theme .discount-price {
+    color: #e2e8f0 !important;
+}
+
+body.dark-theme .old-price {
+    color: #e2e8f0 !important;
+}
+
+
+body.dark-theme .name span {
+    color: #ffffff !important;
+}
+
+
+
+body.dark-theme .order-bar {
+    background-color: #1e1e1e !important;
+    border: 1px solid #334155;
+}
+
+
+body.dark-theme .card {
+    background-color: #2d2d2d !important;
+    border: 1px solid #444;
+}
+
+body.dark-theme .name h3,
+body.dark-theme .total-price span {
+    color: #ffffff !important;
+}
+
+body.dark-theme .img-order {
+    background-color: #2d2d2d !important;
+    border-color: #555;
+}
+
+
+body.dark-theme .count-box {
+    background-color: #2d2d2d !important;
+    border-color: #444 !important;
+    color: #fff;
+}
+
+
+body.dark-theme .payment-box {
+    background-color: #1e1e1e !important;
+    color: #fff !important;
+}
+
+body.dark-theme .payment-box h3 {
+    color: #D0872E !important;
+}
+
+body.dark-theme #cash-input {
+    background-color: #2d2d2d !important;
+    color: #fff !important;
+    border-color: #444 !important;
+}
+
+
+body.dark-theme .button-old,
+body.dark-theme .btn-print {
+    background-color: #334155 !important;
+    color: #fff !important;
+}
+
+body.dark-theme i, 
+body.dark-theme .fa-solid, 
+body.dark-theme .fas, 
+body.dark-theme .fa-regular {
+    color: #ffffff !important;
+}
+
+body.dark-theme .btn-print i {
+    color: #155DFC !important;
+}
